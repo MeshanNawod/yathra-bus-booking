@@ -1,0 +1,9 @@
+{
+  "name": "yathra-relay",
+  "version": "1.0.0",
+  "description": "Sends real SMS (Notify.lk) and email (Resend) for the Yathra bus booking app",
+  "type": "module",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

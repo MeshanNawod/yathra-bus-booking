@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yathra — Bus Seat Booking (Sri Lanka)</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --card2:#f8f9fb; --ink:#0b1220; --ink2:#1f2937; --muted:#5b6474; --line:#e3e6eb; --line2:#d3d8e0;
+  --brand:#0f5bd8; --brand-2:#0c49ae; --brand-soft:#eef3fd; --accent:#b45309; --danger:#c0362c; --ok:#14804a;
+  --ladies:#be185d; --sea:#eef2f6; --land:#ffffff; --landline:#c9d0da; --rt:#b9c2cf;
+  --head:#0b1220; --headtx:#c9d1dd;
+  --shadow:0 1px 2px rgba(16,24,40,.05); --shadow2:0 12px 32px rgba(16,24,40,.12);
+  --r:10px; --r2:7px;
+}
+[data-theme=dark]{
+  --bg:#0b0f17; --card:#121824; --card2:#161d2b; --ink:#e7eaf0; --ink2:#cbd2dd; --muted:#8b95a7; --line:#232b3a; --line2:#2e3748;
+  --brand:#5b8ff9; --brand-2:#4a7ee8; --brand-soft:#16223a; --accent:#f0a14a; --sea:#0e1420; --land:#171f2d; --landline:#2c3546; --rt:#3a4559;
+  --head:#070a10; --shadow:0 1px 2px rgba(0,0,0,.4); --shadow2:0 12px 32px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Inter",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.sm{font-size:13px}
+.num,.tm .t,.pr .p,.kpi .v,.fin,.hbar .v,td{font-variant-numeric:tabular-nums}
+svg.i{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+
+/* header */
+header{background:var(--head);position:sticky;top:0;z-index:30}
+header .wrap{display:flex;align-items:center;gap:8px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.3px;cursor:pointer;color:#fff}
+.logo .mk{width:28px;height:28px;border-radius:7px;background:var(--brand);display:grid;place-items:center}
+.logo small{font-weight:500;color:var(--headtx);font-size:12px;letter-spacing:0;margin-left:2px;border-left:1px solid #2a3343;padding-left:10px}
+nav{margin-left:auto;display:flex;gap:2px;align-items:center}
+nav button{background:transparent;border:0;color:var(--headtx);padding:8px 12px;border-radius:7px;font-weight:500;font-size:14px;display:flex;align-items:center;gap:7px}
+nav button:hover{color:#fff;background:rgba(255,255,255,.06)}
+nav button.on{color:#fff;background:rgba(255,255,255,.1)}
+.badge{background:var(--brand);color:#fff;border-radius:5px;font-size:11px;padding:0 6px;font-weight:600;line-height:18px}
+.iconbtn{width:36px;height:36px;border-radius:7px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
+header .iconbtn{background:transparent;border-color:#2a3343;color:var(--headtx)}
+header .iconbtn:hover{color:#fff;border-color:#3a4559}
+
+/* common */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;border:1px solid var(--line)}
+.btn{height:42px;border:1px solid transparent;border-radius:var(--r2);background:var(--brand);color:#fff;font-weight:600;padding:0 18px;transition:background .15s,border-color .15s;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px}
+.btn:hover{background:var(--brand-2)}
+[data-theme=dark] .btn{color:#0b0f17}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--ink);background:var(--card)}
+.btn.warn{background:var(--ink);color:var(--bg)}
+.btn.warn:hover{background:var(--ink2)}
+.btn.red{background:var(--danger);color:#fff}
+.btn.s{height:32px;font-size:13px;padding:0 12px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.chip{border:1px solid var(--line2);background:var(--card);border-radius:var(--r2);padding:5px 11px;font-size:13px;font-weight:500;color:var(--ink2);transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.in{height:42px;border:1px solid var(--line2);border-radius:var(--r2);padding:0 12px;background:var(--card);outline:none;width:100%;transition:border-color .15s,box-shadow .15s}
+.in:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+label.lb{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin:0 0 6px;letter-spacing:.2px}
+.tag{font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:5px;background:var(--card2);color:var(--muted);border:1px solid var(--line);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.tag.n,.tag.s,.tag.l,.tag.x{background:transparent;color:var(--ink2);border-color:var(--line2);font-weight:600}
+.tag .d,.src .d{width:6px;height:6px;border-radius:50%;display:inline-block}
+.src{font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.d.dp{background:var(--ok)}.d.de{background:#c08a1e}.d.da{background:var(--brand)}
+
+/* hero band */
+.band{background:var(--head);padding:28px 0 64px}
+.band h1{margin:0 0 6px;font-size:30px;letter-spacing:-.8px;line-height:1.15;color:#fff;font-weight:650}
+.band p{margin:0;color:var(--headtx);max-width:620px}
+.book{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;padding:0 0 60px;align-items:start;margin-top:-44px}
+.book>*{min-width:0}
+.side{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px}
+.search{display:grid;grid-template-columns:1fr 36px 1fr 150px 84px auto;gap:10px;align-items:end}
+.swap{height:42px;width:36px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--card);display:grid;place-items:center;color:var(--muted)}
+.swap:hover{border-color:var(--ink);color:var(--ink)}
+.ac{position:relative}
+.sugg{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--shadow2);z-index:20;max-height:300px;overflow:auto;display:none;padding:4px}
+.sugg.on{display:block}
+.sugg div{padding:8px 10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:14px;border-radius:5px}
+.sugg div:hover,.sugg div.hi{background:var(--card2)}
+.sugg small{color:var(--muted);font-variant-numeric:tabular-nums}
+.dates{display:flex;gap:0;margin-top:16px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r2);scrollbar-width:thin}
+.dates button{flex:1 0 76px;border:0;border-right:1px solid var(--line);background:var(--card);padding:8px 6px 6px;font-size:11.5px;text-align:center;line-height:1.3;color:var(--muted)}
+.dates button:last-child{border-right:0}
+.dates button b{display:block;font-size:13.5px;color:var(--ink);font-weight:600}
+.dates button .bar{height:2px;margin:6px 8px 0;background:var(--line)}
+.dates button .bar i{display:block;height:100%;background:var(--muted)}
+.dates button:hover{background:var(--card2)}
+.dates button.on{background:var(--brand-soft);box-shadow:inset 0 -2px 0 var(--brand)}
+.dates button.on b{color:var(--brand)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}
+
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:22px 0 10px}
+.toolbar .ttl{font-weight:600;font-size:16px;margin-right:auto;letter-spacing:-.2px}
+.fbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.fbar .sep{width:1px;height:20px;background:var(--line2);margin:0 4px}
+.range{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);background:var(--card);border:1px solid var(--line2);border-radius:var(--r2);padding:4px 10px}
+.range input{accent-color:var(--brand);width:110px}
+.range span{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+.trip{display:grid;grid-template-columns:1.25fr 1.5fr .95fr;gap:18px;align-items:center;margin-bottom:8px;cursor:pointer;transition:border-color .15s,box-shadow .15s;padding:16px 18px}
+.trip:hover{border-color:var(--line2);box-shadow:var(--shadow2)}
+.trip.act{border-color:var(--brand)}
+.op{display:flex;gap:12px;align-items:center}
+.op .ic{width:42px;height:42px;border-radius:var(--r2);display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:0 0 auto;border:1px solid var(--line2);color:var(--ink);background:var(--card2);letter-spacing:-.2px}
+.op b{display:block;font-size:14.5px;font-weight:600}
+.op small{color:var(--muted);font-size:12.5px}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.tm{display:flex;align-items:center;gap:12px}
+.tm .t{font-size:20px;font-weight:600;letter-spacing:-.5px}
+.tm .c{font-size:12px;color:var(--muted);max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm .ln{flex:1;text-align:center;font-size:11.5px;color:var(--muted);position:relative;min-width:60px}
+.tm .ln:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line2)}
+.tm .ln:after{content:"";position:absolute;right:0;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--line2)}
+.tm .ln span{position:relative;background:var(--card);padding:0 8px}
+.pr{text-align:right}
+.pr .p{font-size:21px;font-weight:650;letter-spacing:-.5px}
+.left{font-size:12px;color:var(--muted)}
+.left.low{color:var(--danger);font-weight:600}
+.occ{height:3px;background:var(--line);margin-top:6px;overflow:hidden;border-radius:2px}
+.occ i{display:block;height:100%;background:var(--ink2)}
+.empty{text-align:center;padding:44px 10px;color:var(--muted)}
+.skel{height:100px;border-radius:var(--r);margin-bottom:8px;background:linear-gradient(90deg,var(--card) 0,var(--card2) 50%,var(--card) 100%);background-size:200% 100%;animation:sh 1.1s infinite linear;border:1px solid var(--line)}
+@keyframes sh{to{background-position:-200% 0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.trip{animation:fade .25s both}
+
+/* intro steps */
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:14px;border-top:1px solid var(--line)}
+.steps3>div{padding:16px 16px 4px 0}
+.steps3 .k{font-size:12px;font-weight:600;color:var(--brand);margin-bottom:4px}
+.steps3 b{display:block;font-weight:600;margin-bottom:2px}
+
+/* map */
+.mapcard{padding:0;overflow:hidden}
+.mapcard .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.mapcard .hd b{font-size:13.5px;font-weight:600}
+svg.map{width:100%;height:auto;max-height:600px;display:block;background:var(--sea)}
+#admmap svg.map{max-height:520px;border-radius:var(--r2);border:1px solid var(--line)}
+.map .land{fill:var(--land);stroke:var(--landline);stroke-width:1}
+.map .rt{fill:none;stroke:var(--rt);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.map .rt.hl{stroke:var(--brand);stroke-width:2.6}
+.map .rt.ex{stroke-dasharray:3 2.5}
+.map .city{fill:var(--land);stroke:var(--ink2);stroke-width:1;cursor:pointer}
+.map .city:hover{stroke:var(--brand);stroke-width:2}
+.map .city.from{fill:var(--brand);stroke:var(--brand)}
+.map .city.to{fill:var(--ink);stroke:var(--ink)}
+.map .city.stop{fill:var(--brand);stroke:var(--land);stroke-width:1.2}
+.map text{font-size:7.5px;font-weight:500;fill:var(--ink2);paint-order:stroke;stroke:var(--land);stroke-width:2.2px;pointer-events:none;letter-spacing:.1px}
+.map text.big{font-size:8.5px;font-weight:600;fill:var(--ink)}
+.map .newpt{fill:var(--danger);stroke:#fff;stroke-width:1.5}
+.maptip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 9px;border-radius:5px;font-size:12px;font-weight:500;z-index:80;opacity:0;transition:opacity .1s}
+.sel-route{font-size:13px}
+.sel-route .stops{margin:12px 0 0;padding:0;list-style:none;position:relative}
+.sel-route .stops li{display:flex;gap:12px;padding:4px 0;position:relative;align-items:center}
+.sel-route .stops li:before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid var(--line2);background:var(--card);flex:0 0 auto;z-index:1;margin-left:1px}
+.sel-route .stops li.on:before{background:var(--brand);border-color:var(--brand)}
+.sel-route .stops li.off{color:var(--muted)}
+.sel-route .stops:before{content:"";position:absolute;left:4.5px;top:12px;bottom:12px;border-left:1px solid var(--line2)}
+.sel-route .stops li span:last-child{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(11,18,32,.45);z-index:40;opacity:0;pointer-events:none;transition:.25s}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(940px,100%);background:var(--bg);z-index:41;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:var(--shadow2)}
+.sheet.on{transform:none}
+.sheet .sh-h{padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center}
+.sheet .sh-b{flex:1;overflow:auto;padding:18px 20px}
+.steps{display:flex;gap:0;margin-bottom:16px;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--card)}
+.steps div{flex:1;padding:9px 12px;font-size:13px;font-weight:500;color:var(--muted);border-right:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.steps div:last-child{border-right:0}
+.steps div i{font-style:normal;width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:11px;font-weight:600}
+.steps div.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)}
+.steps div.on i{background:var(--brand);border-color:var(--brand);color:#fff}
+.steps div.done{color:var(--ink2)}
+.steps div.done i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.bus{display:inline-block;border:1px solid var(--line2);border-radius:22px 22px 10px 10px;padding:16px 16px 12px;background:var(--card2)}
+.bus .front{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line2);padding-bottom:10px;margin-bottom:12px;font-size:11.5px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+.row{display:flex;gap:6px;margin-bottom:6px;justify-content:center}
+.seat{width:38px;height:38px;border-radius:6px 6px 4px 4px;border:1px solid var(--line2);background:var(--card);font-size:11.5px;font-weight:600;display:grid;place-items:center;position:relative;transition:border-color .12s,background .12s;color:var(--ink2)}
+.seat:after{content:"";position:absolute;left:7px;right:7px;bottom:3px;height:2px;border-radius:1px;background:var(--line)}
+.seat:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}
+.seat.l{box-shadow:inset 0 2px 0 var(--ladies)}
+.seat.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+.seat.sel:after{background:rgba(255,255,255,.4)}
+.seat:disabled{background:var(--line);border-color:var(--line);color:transparent;cursor:not-allowed}
+.seat:disabled:after{display:none}
+.aisle{width:20px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:14px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line2);vertical-align:-2px;margin-right:6px;background:var(--card)}
+.legend i.s{background:var(--brand);border-color:var(--brand)}
+.legend i.b{background:var(--line);border-color:var(--line)}
+.legend i.l{box-shadow:inset 0 2px 0 var(--ladies)}
+.sum .kv{display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;border-bottom:1px solid var(--line)}
+.sum .kv span:last-child{font-variant-numeric:tabular-nums}
+.sum .tot{font-size:17px;font-weight:650}
+.hold{border:1px solid var(--line2);border-radius:var(--r2);padding:8px 10px;font-size:13px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;color:var(--ink2)}
+.hold span:last-child{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pax{display:grid;grid-template-columns:72px 1fr 80px 120px;gap:8px;align-items:center;margin-bottom:8px}
+.pax .sn{font-weight:600;border:1px solid var(--line2);border-radius:var(--r2);text-align:center;padding:10px 0;font-size:13px;background:var(--card2)}
+.err{color:var(--danger);font-size:13px;margin-top:6px;min-height:18px}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.pay label{border:1px solid var(--line2);border-radius:var(--r2);padding:12px;cursor:pointer;font-weight:600;font-size:14px;background:var(--card);display:flex;flex-direction:column;gap:2px}
+.pay label small{font-weight:400;color:var(--muted);font-size:12px}
+.pay input{display:none}
+.pay label:has(input:checked){border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.note{font-size:12.5px;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px}
+
+/* ticket */
+.ticket{max-width:600px;margin:0 auto;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow2);overflow:hidden;border:1px solid var(--line)}
+.ticket .top{background:var(--head);color:#fff;padding:20px 24px}
+.ticket .top .sm{color:var(--headtx);letter-spacing:.4px;text-transform:uppercase;font-size:11.5px}
+.ticket .route{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.ticket .route b{font-size:24px;font-weight:650;letter-spacing:-.5px}
+.ticket .body{padding:20px 24px;display:grid;grid-template-columns:1fr 130px;gap:20px}
+.ticket .kv{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.ticket .kv b{display:block;color:var(--ink);font-size:14px;text-transform:none;letter-spacing:0;font-weight:600;margin-top:2px}
+.ticket .info{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ticket .tear{border-top:1px dashed var(--line2);margin:0 24px}
+.ticket .foot{padding:14px 24px 20px;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.status{font-size:11px;font-weight:600;padding:2px 8px;border-radius:5px;border:1px solid currentColor;color:var(--ok);text-transform:uppercase;letter-spacing:.4px}
+.ticket .top .status{color:#7ee2a8}
+.status.x{color:var(--danger)}
+.status.past{color:var(--muted)}
+.okbanner{max-width:600px;margin:0 auto 14px;display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:12px 16px}
+.okbanner .c{width:32px;height:32px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:#fff;flex:0 0 auto}
+.confetti{display:none}
+
+/* my trips */
+.blist .item{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.blist .item .act{margin-left:auto;display:flex;gap:8px}
+
+/* admin */
+.adm{padding:24px 0 60px}
+.adm-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.adm-top h2{margin:0;margin-right:auto;letter-spacing:-.5px;font-weight:650;font-size:22px}
+.tabs{display:flex;gap:0;border:1px solid var(--line2);border-radius:var(--r2);overflow:hidden;background:var(--card);flex-wrap:wrap}
+.tabs button{border:0;border-right:1px solid var(--line2);background:transparent;padding:7px 14px;font-weight:500;color:var(--muted);font-size:13.5px}
+.tabs button:last-child{border-right:0}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi .v{font-size:26px;font-weight:650;letter-spacing:-.8px;margin:2px 0}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:500}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card2)}
+table.t td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:hover td{background:var(--card2)}
+.fin{width:86px;height:32px;border:1px solid var(--line2);border-radius:6px;padding:0 8px;background:var(--card);text-align:right;font-weight:600}
+.fin:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
+.fin.changed{border-color:var(--accent)}
+.switch{position:relative;width:34px;height:20px;display:inline-block}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:var(--line2);border-radius:99px;transition:.2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--brand)}
+.switch input:checked+span:before{transform:translateX(14px)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hbar{display:grid;grid-template-columns:150px 1fr 84px;gap:10px;align-items:center;font-size:13px;margin:7px 0}
+.hbar .b{height:10px;background:var(--card2);border-radius:2px;overflow:hidden}
+.hbar .b i{display:block;height:100%;background:var(--brand);border-radius:0 3px 3px 0;transition:width .6s}
+.hbar:hover .b i{background:var(--brand-2)}
+.hbar .v{text-align:right;font-weight:600}
+.stoplist{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.stoplist .s{display:grid;grid-template-columns:24px 1fr 90px 32px;gap:8px;align-items:center}
+.stoplist .s .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);font-size:11px;font-weight:600;display:grid;place-items:center}
+.hist{font-size:13px;max-height:280px;overflow:auto}
+.hist div{padding:8px 0;border-bottom:1px solid var(--line)}
+textarea.in{height:180px;padding:10px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px}
+.sec{font-weight:600;font-size:14.5px}
+
+
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;border:0;font-weight:600;font-size:12.5px;margin-left:4px}
+.bell{position:relative}
+.bell .dot{position:absolute;top:-5px;right:-5px;background:#e5484d;color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:2px solid var(--head)}
+.panel{position:fixed;top:64px;right:max(24px,calc((100vw - 1240px)/2 + 24px));width:390px;max-width:calc(100vw - 24px);max-height:72vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow2);z-index:60;display:none}
+.panel.on{display:block;animation:fade .12s}
+.panel .ph{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+.ni{padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.ni:hover{background:var(--card2)}
+.ni.unread{box-shadow:inset 3px 0 0 var(--brand)}
+.ni .nt{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:13.5px;margin-bottom:2px}
+.udrop{width:280px}
+.mi{display:block;width:100%;text-align:left;border:0;background:transparent;padding:11px 16px;font-size:14px;border-bottom:1px solid var(--line)}
+.mi:hover{background:var(--card2)}
+.authwrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,400px);gap:16px;justify-content:center;padding:40px 0 60px;align-items:start}
+.authcard{padding:24px}
+.dep{padding:0;margin-bottom:8px}
+.dep .dh{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;flex-wrap:wrap}
+.dep .dh .t{font-size:20px;font-weight:650;letter-spacing:-.5px;font-variant-numeric:tabular-nums;width:64px}
+.dep .dh:hover{background:var(--card2)}
+.dep.open{border-color:var(--line2)}
+.dep .db{border-top:1px solid var(--line);padding:14px 18px}
+.chev{width:26px;height:26px;border:1px solid var(--line2);border-radius:6px;display:grid;place-items:center;color:var(--muted)}
+ul.pick{list-style:none;margin:0;padding:0;position:relative}
+ul.pick:before{content:"";position:absolute;left:51px;top:12px;bottom:12px;border-left:1px solid var(--line2)}
+ul.pick li{display:grid;grid-template-columns:44px 16px 1fr auto;gap:0 0;align-items:center;padding:5px 0;font-size:13.5px;color:var(--muted)}
+ul.pick li:before{content:"";grid-column:2;grid-row:1;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--line2);background:var(--card);z-index:1;margin-left:1px}
+ul.pick li .tt{grid-column:1;grid-row:1;font-variant-numeric:tabular-nums}
+ul.pick li span:nth-child(2){grid-column:3;grid-row:1;padding-left:8px}
+ul.pick li .cnt{grid-column:4;grid-row:1;display:flex;gap:4px}
+ul.pick li.on{color:var(--ink);font-weight:500}
+ul.pick li.on:before{background:var(--brand);border-color:var(--brand)}
+.av{width:28px;height:28px;border-radius:50%;background:var(--card2);border:1px solid var(--line2);display:grid;place-items:center;font-size:11px;font-weight:600;flex:0 0 auto}
+table.nm td{vertical-align:top}
+.ck{display:flex;gap:6px;align-items:center;font-size:12.5px;white-space:nowrap;padding:1px 0;color:var(--ink2)}
+.ck input{accent-color:var(--brand)}
+@media (max-width:860px){.authwrap{grid-template-columns:1fr}}
+@media (max-width:760px){.dep .dh{gap:6px 12px}.dep .dh>div:nth-child(2){flex:1 1 calc(100% - 90px)!important}.dep .dh .chev{margin-left:auto}}
+
+.scanbox{position:relative;aspect-ratio:1;background:#000;border-radius:8px;overflow:hidden}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanframe{position:absolute;inset:16%;border:2px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+code{font-family:ui-monospace,monospace;font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(11,18,32,.5);display:none;place-items:center;z-index:70;padding:16px}
+.modal.on{display:grid}
+.modal .box{background:var(--card);border-radius:var(--r);max-width:440px;width:100%;padding:22px;border:1px solid var(--line);box-shadow:var(--shadow2);animation:fade .15s}
+.modal h3{margin:0 0 6px;font-weight:600;letter-spacing:-.2px}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r2);font-weight:500;font-size:13.5px;transition:.25s;z-index:95;opacity:0;box-shadow:var(--shadow2)}
+.toast.on{transform:translateX(-50%);opacity:1}
+.foot-note{font-size:12px;text-align:center;color:var(--muted);padding:10px 24px 28px;border-top:1px solid var(--line);max-width:1240px;margin:0 auto}
+
+@media (max-width:1020px){
+  .book{grid-template-columns:1fr}
+  .side{position:static}
+  .side .mapcard svg{max-height:360px}
+  .kpis{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  .band h1{font-size:23px}
+  .logo small{display:none}
+  .search{grid-template-columns:1fr 36px 1fr}
+  .search .f-date{grid-column:1/3}
+  .search .f-btn{grid-column:1/-1}
+  .trip{grid-template-columns:1fr;gap:12px}
+  .pr{text-align:left;display:flex;justify-content:space-between;align-items:center}
+  .bk,.g2,.steps3{grid-template-columns:1fr}
+  .pax{grid-template-columns:60px 1fr}
+  .pay,.g3{grid-template-columns:1fr}
+  nav button .lbl{display:none}
+  .ticket .body{grid-template-columns:1fr}
+  .hbar{grid-template-columns:100px 1fr 70px}
+  .rt-scroll{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo" onclick="nav('book')">
+      <div class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 19 12 5l7 14"/><path d="M8.5 13h7"/></svg></div>
+      Yathra<small>Intercity bus reservations</small>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+
+<!-- ============ BOOK ============ -->
+<section id="v-book">
+  <div class="band"><div class="wrap">
+    <h1>Reserve intercity bus seats across Sri Lanka</h1>
+    <p>Compare SLTB and private services by route, departure time and class. Board or get off at any stop along a route. Fares follow the NTC table revised on 6 July 2026.</p>
+  </div></div>
+  <div class="wrap"><div class="book">
+    <div>
+      <div class="card">
+        <form class="search" id="sform" autocomplete="off">
+          <div class="ac"><label class="lb">From</label><input class="in" id="from" placeholder="City or stop"><div class="sugg" id="sg-from"></div></div>
+          <button type="button" class="swap" onclick="swap()" title="Swap" data-ic="swap"></button>
+          <div class="ac"><label class="lb">To</label><input class="in" id="to" placeholder="City or stop"><div class="sugg" id="sg-to"></div></div>
+          <div class="f-date"><label class="lb">Date</label><input class="in" type="date" id="date"></div>
+          <div><label class="lb">Seats</label><select class="in" id="pax"></select></div>
+          <div class="f-btn"><button class="btn" style="width:100%">Search</button></div>
+        </form>
+        <div class="dates" id="dates"></div>
+        <div class="quick" id="quick"></div>
+      </div>
+
+      <div id="res" class="hidden">
+        <div class="toolbar">
+          <span class="ttl" id="rttl"></span>
+          <div id="sort" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+        <div class="fbar" id="fbar"></div>
+        <div id="rlist"></div>
+      </div>
+      <div id="intro" class="card" style="margin-top:14px">
+        <div class="sec">How booking works</div>
+        <div class="steps3">
+          <div><div class="k">01</div><b>Choose your route</b><div class="sm muted">Search by stop name, or select two cities on the map.</div></div>
+          <div><div class="k">02</div><b>Select seats</b><div class="sm muted">Live seat layout. Seats are held for 10 minutes while you check out.</div></div>
+          <div><div class="k">03</div><b>Travel with an e-ticket</b><div class="sm muted">Show the QR code to the conductor. Free cancellation until 6 hours before departure.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card mapcard">
+        <div class="hd"><b id="mapttl">Network map</b><span class="sm muted" id="maphint">Select a city</span></div>
+        <div id="mapwrap"></div>
+      </div>
+      <div class="card sel-route hidden" id="routeinfo"></div>
+    </aside>
+  </div></div>
+</section>
+
+<!-- ============ MY TRIPS ============ -->
+<section id="v-trips" class="wrap hidden" style="padding:18px 18px 60px">
+  <div class="adm-top"><h2>My trips</h2>
+    <div class="tabs"><button class="on" data-bt="up" onclick="bTab(this)">Upcoming</button><button data-bt="past" onclick="bTab(this)">Past &amp; cancelled</button></div>
+  </div>
+  <div class="blist" id="blist"></div>
+</section>
+
+<!-- ============ TICKET ============ -->
+<section id="v-ticket" class="wrap hidden" style="padding:18px 18px 60px"></section>
+
+<section id="v-staff" class="wrap hidden"></section>
+<section id="v-auth" class="wrap hidden"></section>
+<div class="panel" id="npanel" onclick="event.stopPropagation()"></div><div class="panel udrop" id="udrop" onclick="event.stopPropagation()"></div>
+<!-- ============ ADMIN ============ -->
+<section id="v-admin" class="wrap hidden">
+  <div class="adm">
+    <div class="adm-top">
+      <h2>Admin</h2>
+      <div class="tabs" id="atabs">
+        <button data-at="overview" class="on">Overview</button>
+        <button data-at="bookings">Bookings</button>
+        <button data-at="users">Users</button>
+        <button data-at="fleet">Fleet</button>
+        <button data-at="notify">Notifications</button>
+        <button data-at="integ">Integrations</button>
+        <button data-at="routes">Routes &amp; fares</button>
+        <button data-at="add">New route</button>
+        <button data-at="rules">Fare rules</button>
+        <button data-at="data">Data</button>
+      </div>
+    </div>
+    <div id="abody"></div>
+  </div>
+</section>
+
+<div class="foot-note">Demo app: accounts, SMS and email are simulated inside this page. Route numbers and Colombo–Kandy, Galle and Matara fares come from public sources. Other fares are calculated with the fare rules (see Admin), and you can edit all of them. Payments are simulated.</div>
+
+<!-- booking sheet -->
+<div class="sheet-bg" id="sheetbg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="sh-h"><button class="iconbtn" onclick="closeSheet()" data-ic="x"></button><div id="sh-title" style="flex:1"></div></div>
+  <div class="sh-b">
+    <div class="steps" id="steps"></div>
+    <div class="bk"><div class="card" id="bk-main"></div><div class="card sum" id="bk-sum"></div></div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="box"><h3 id="m-t"></h3><div id="m-b"></div><div class="acts" id="m-a"></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="maptip" id="maptip"></div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<script>
+/* =====================================================================
+   1. REFERENCE DATA  (all editable from Admin; saved in this browser)
+   ===================================================================== */
+const DEFAULT_STOPS = { // name: [lat, lng]
+ "Colombo (Pettah)":[6.935,79.853],"Nugegoda":[6.872,79.889],"Kadawatha":[7.001,79.953],"Kaduwela":[6.934,79.984],
+ "Makumbura (Kottawa)":[6.842,79.990],"Nittambuwa":[7.143,80.097],"Ambepussa":[7.250,80.170],"Kegalle":[7.253,80.347],
+ "Mawanella":[7.252,80.446],"Peradeniya":[7.269,80.596],"Kandy":[7.293,80.635],"Panadura":[6.713,79.904],
+ "Kalutara":[6.585,79.960],"Bentota":[6.421,80.000],"Hikkaduwa":[6.140,80.103],"Galle":[6.035,80.217],
+ "Weligama":[5.972,80.430],"Matara":[5.949,80.535],"Pinnaduwa (Galle Interchange)":[6.072,80.255],"Godagama (Matara Interchange)":[5.995,80.548],
+ "Kurunegala":[7.487,80.365],"Dambulla":[7.860,80.651],"Habarana":[8.037,80.748],"Trincomalee":[8.571,81.233],
+ "Anuradhapura":[8.311,80.404],"Puttalam":[8.036,79.828],"Vavuniya":[8.751,80.497],"Kilinochchi":[9.390,80.400],
+ "Jaffna":[9.661,80.025],"Negombo":[7.209,79.838],"Katunayake":[7.170,79.884],"Chilaw":[7.576,79.795],
+ "Avissawella":[6.953,80.211],"Ratnapura":[6.683,80.399],"Balangoda":[6.648,80.702],"Haputale":[6.768,80.958],
+ "Bandarawela":[6.830,80.990],"Badulla":[6.989,81.055],"Hatton":[6.891,80.596],"Nuwara Eliya":[6.949,80.789],
+ "Polonnaruwa":[7.940,81.001],"Batticaloa":[7.731,81.692],"Tangalle":[6.024,80.795],"Hambantota":[6.124,81.119],
+ "Tissamaharama":[6.279,81.287],"Kataragama":[6.413,81.333]
+};
+const MAJOR = ["Colombo (Pettah)","Kandy","Galle","Matara","Jaffna","Kurunegala","Anuradhapura","Trincomalee","Batticaloa","Badulla","Nuwara Eliya","Ratnapura","Negombo","Kataragama","Vavuniya","Puttalam","Polonnaruwa","Dambulla","Hambantota"].filter(n=>n!=="Dambulla");
+
+/* Classes. mult = multiple of the normal fare. NTC (Jul 2026): semi-luxury = 1.5× normal;
+   expressway super-luxury & normal highway buses use the luxury fare structure. */
+const DEFAULT_RULES = {
+  minFare:34, perKm:4.27, rounding:1, reservationFee:30, serviceFeePct:0, maxSeatsPerTrip:6, cancelHours:6,
+  classes:{
+    N:{name:"Normal",       mult:1.0, layout:"2x3", seats:54, amen:["Window seats"]},
+    S:{name:"Semi-Luxury",  mult:1.5, layout:"2x2", seats:45, amen:["Reclining","Curtains"]},
+    L:{name:"Luxury AC",    mult:2.0, layout:"2x2", seats:45, amen:["AC","Reclining","USB"]},
+    X:{name:"Expressway AC",mult:2.0, layout:"2x2", seats:49, amen:["AC","Expressway","USB"]}
+  }
+};
+/* stops: [name, km from origin]. fares: full-route fares per class; src "pub" = published, "est" = from rules */
+const DEFAULT_ROUTES = [
+ {id:"r1",no:"1",name:"Colombo – Kandy",cls:["N","S","L"],first:"04:00",last:"21:30",every:20,speed:35,active:true,
+  stops:[["Colombo (Pettah)",0],["Kadawatha",14],["Nittambuwa",38],["Ambepussa",55],["Kegalle",77],["Mawanella",91],["Peradeniya",113],["Kandy",122]],
+  fares:{N:{v:521,src:"pub"}}},
+ {id:"r2",no:"2",name:"Colombo – Galle",cls:["N","S","L"],first:"04:00",last:"21:00",every:20,speed:34,active:true,
+  stops:[["Colombo (Pettah)",0],["Panadura",28],["Kalutara",43],["Bentota",64],["Hikkaduwa",98],["Galle",116]],
+  fares:{N:{v:496,src:"pub"}}},
+ {id:"r3",no:"2",name:"Colombo – Matara",cls:["N","S","L"],first:"04:30",last:"20:00",every:30,speed:34,active:true,
+  stops:[["Colombo (Pettah)",0],["Panadura",28],["Kalutara",43],["Bentota",64],["Hikkaduwa",98],["Galle",116],["Weligama",145],["Matara",160]],
+  fares:{N:{v:681,src:"pub"}}},
+ {id:"r4",no:"EX1-1",name:"Makumbura – Matara (Expressway)",cls:["X"],first:"05:00",last:"22:00",every:20,speed:65,active:true,
+  stops:[["Makumbura (Kottawa)",0],["Pinnaduwa (Galle Interchange)",104],["Godagama (Matara Interchange)",128],["Matara",133]],fares:{}},
+ {id:"r5",no:"EX1-22",name:"Kadawatha – Matara (Expressway)",cls:["X"],first:"05:00",last:"21:30",every:40,speed:62,active:true,
+  stops:[["Kadawatha",0],["Kaduwela",9],["Makumbura (Kottawa)",19],["Pinnaduwa (Galle Interchange)",123],["Godagama (Matara Interchange)",147],["Matara",152]],fares:{}},
+ {id:"r6",no:"99",name:"Colombo – Badulla",cls:["N","S","L"],first:"05:00",last:"22:00",every:60,speed:32,active:true,
+  stops:[["Colombo (Pettah)",0],["Avissawella",58],["Ratnapura",101],["Balangoda",143],["Haputale",192],["Bandarawela",204],["Badulla",232]],fares:{}},
+ {id:"r7",no:"49",name:"Colombo – Trincomalee",cls:["N","L"],first:"05:30",last:"23:00",every:60,speed:38,active:true,
+  stops:[["Colombo (Pettah)",0],["Kadawatha",14],["Kurunegala",94],["Dambulla",148],["Habarana",172],["Trincomalee",257]],fares:{}},
+ {id:"r8",no:"87",name:"Colombo – Jaffna",cls:["N","L"],first:"06:00",last:"22:30",every:90,speed:42,active:true,
+  stops:[["Colombo (Pettah)",0],["Negombo",37],["Chilaw",80],["Puttalam",132],["Anuradhapura",205],["Vavuniya",254],["Kilinochchi",325],["Jaffna",396]],fares:{}},
+ {id:"r9",no:"15",name:"Colombo – Anuradhapura",cls:["N","S","L"],first:"04:30",last:"21:00",every:45,speed:38,active:true,
+  stops:[["Colombo (Pettah)",0],["Kadawatha",14],["Kurunegala",94],["Dambulla",148],["Anuradhapura",205]],fares:{}},
+ {id:"r10",no:"5",name:"Colombo – Kurunegala",cls:["N","S"],first:"04:30",last:"21:30",every:20,speed:36,active:true,
+  stops:[["Colombo (Pettah)",0],["Kadawatha",14],["Nittambuwa",38],["Kurunegala",94]],fares:{}},
+ {id:"r11",no:"4",name:"Colombo – Puttalam",cls:["N","S"],first:"05:00",last:"20:30",every:30,speed:36,active:true,
+  stops:[["Colombo (Pettah)",0],["Katunayake",30],["Negombo",37],["Chilaw",80],["Puttalam",132]],fares:{}},
+ {id:"r12",no:"240",name:"Colombo – Negombo",cls:["N","L"],first:"05:00",last:"22:00",every:15,speed:28,active:true,
+  stops:[["Colombo (Pettah)",0],["Katunayake",30],["Negombo",37]],fares:{}},
+ {id:"r13",no:"17",name:"Panadura – Kandy",cls:["N","S"],first:"05:00",last:"18:00",every:60,speed:33,active:true,
+  stops:[["Panadura",0],["Nugegoda",17],["Kadawatha",33],["Nittambuwa",57],["Kegalle",96],["Peradeniya",132],["Kandy",141]],fares:{}},
+ {id:"r14",no:"122",name:"Colombo – Ratnapura",cls:["N","S"],first:"04:30",last:"21:00",every:30,speed:33,active:true,
+  stops:[["Colombo (Pettah)",0],["Kaduwela",16],["Avissawella",58],["Ratnapura",101]],fares:{}},
+ {id:"r15",no:"32",name:"Colombo – Kataragama",cls:["N","S","L"],first:"05:00",last:"22:00",every:60,speed:36,active:true,
+  stops:[["Colombo (Pettah)",0],["Galle",116],["Matara",160],["Tangalle",195],["Hambantota",238],["Tissamaharama",268],["Kataragama",285]],fares:{}},
+ {id:"r16",no:"79",name:"Colombo – Nuwara Eliya",cls:["N","S"],first:"05:00",last:"18:00",every:60,speed:30,active:true,
+  stops:[["Colombo (Pettah)",0],["Avissawella",58],["Hatton",130],["Nuwara Eliya",175]],fares:{}},
+ {id:"r17",no:"48",name:"Colombo – Batticaloa",cls:["N","L"],first:"06:00",last:"22:00",every:120,speed:40,active:true,
+  stops:[["Colombo (Pettah)",0],["Kurunegala",94],["Dambulla",148],["Habarana",172],["Polonnaruwa",215],["Batticaloa",312]],fares:{}}
+];
+const OPERATORS = [
+  {name:"SLTB",col:"#b53a2f"},{name:"Private (NTC permit)",col:"#1f5f99"},{name:"Lanka Royal Travels",col:"#6a3ca8"},
+  {name:"Southern Line Coaches",col:"#0f6b5c"},{name:"Northern Star Lines",col:"#2b6e3f"},{name:"Hill Country Transit",col:"#94570c"}
+];
+
+/* =====================================================================
+   2. STORAGE / STATE
+   ===================================================================== */
+const store={get(k,d){try{const v=localStorage.getItem("yathra2_"+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem("yathra2_"+k,JSON.stringify(v));}catch(e){}}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let STOPS = store.get("stops", clone(DEFAULT_STOPS));
+let ROUTES = store.get("routes", clone(DEFAULT_ROUTES));
+let RULES = store.get("rules", clone(DEFAULT_RULES));
+let HISTORY = store.get("history", [{t:"2026-07-06T00:00:00",m:"NTC annual revision loaded — minimum fare Rs. 34; Colombo–Kandy Rs. 521, Colombo–Galle Rs. 496, Colombo–Matara Rs. 681 (normal)."}]);
+let BOOKINGS = store.get("bookings", []);
+function saveAll(){store.set("stops",STOPS);store.set("routes",ROUTES);store.set("rules",RULES);store.set("history",HISTORY);store.set("bookings",BOOKINGS);
+  if(typeof USERS!=="undefined"){store.set("users",USERS);store.set("companies",COMPANIES);store.set("fleet",FLEET);store.set("notifs",NOTIFS);store.set("outbox",OUTBOX);store.set("nset",NSET);store.set("xdeps",XDEPS);}}
+function log(m){HISTORY.unshift({t:new Date().toISOString(),m});HISTORY=HISTORY.slice(0,200);}
+
+const S={from:"",to:"",trips:[],sort:"dep",f:{cls:new Set(),time:new Set(),max:null},trip:null,step:1,sel:[],pax:[],contact:{},pay:"card",hold:null,timer:null,btab:"up",atab:"overview",draft:null,mapPick:null};
+
+
+const ICONS={
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ ticket:'<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ swap:'<path d="M7 4v16M7 4 4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>',
+ star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ card:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/>',
+ phone:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M11 18h2"/>',
+ bank:'<path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
+ pin:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ wand:'<path d="m4 20 11-11M15 4v3M13.5 5.5h3M19 9v2M18 10h2"/>',
+ wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".6"/>',
+ bus:'<rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 18v2M16 18v2"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/>',
+ scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ live:'<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>'
+};
+const ic=(n,sz)=>`<svg class="i" viewBox="0 0 24 24" ${sz?`style="width:${sz}px;height:${sz}px"`:""}>${ICONS[n]}</svg>`;
+
+/* =====================================================================
+   3. UTILS
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const LKR=n=>"Rs. "+Math.round(n).toLocaleString("en-LK");
+const toMin=s=>{const [h,m]=s.split(":").map(Number);return h*60+m;};
+const fmtT=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60);};
+const fmtDur=m=>Math.floor(m/60)+"h "+pad(m%60)+"m";
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d;};
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseIso=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
+const niceDate=s=>parseIso(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hash(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){let s=seed||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+function hav(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2500);}
+function hideModal(){$("modal").classList.remove("on");if(typeof stopScan==="function")stopScan();}
+function modal(title,html,acts){$("m-t").textContent=title;$("m-b").innerHTML=html;$("m-a").innerHTML="";acts.forEach(a=>{const b=document.createElement("button");b.className="btn s "+(a.cls||"");b.textContent=a.label;b.onclick=()=>{if(a.keep&&a.fn){if(a.fn()===false)return;}hideModal();if(!a.keep&&a.fn)a.fn();};$("m-a").appendChild(b);});$("modal").classList.add("on");}
+function roundFare(v){const r=RULES.rounding||1;return Math.round(v/r)*r;}
+const shortName=s=>s.replace(/ \(.*\)$/,"");
+
+/* =====================================================================
+   4. FARE ENGINE
+   ===================================================================== */
+function routeKm(r){return r.stops[r.stops.length-1][1];}
+function fullFare(r,c){ // fare for whole route in class c
+  const f=r.fares[c];
+  if(f&&f.v!=null)return {v:f.v,src:f.src};
+  const nf=r.fares.N&&r.fares.N.v!=null?r.fares.N.v:Math.max(RULES.minFare,routeKm(r)*RULES.perKm);
+  const nsrc=r.fares.N&&r.fares.N.v!=null?r.fares.N.src:"est";
+  return {v:roundFare(Math.max(RULES.minFare*RULES.classes[c].mult, nf*RULES.classes[c].mult)),src:nsrc==="pub"?"derived":"est"};
+}
+function segFare(r,c,a,b){ // a,b stop indexes (any order)
+  const km=Math.abs(r.stops[b][1]-r.stops[a][1]), tot=routeKm(r), full=fullFare(r,c).v;
+  if(km>=tot)return full;
+  return roundFare(Math.max(RULES.minFare*RULES.classes[c].mult, full*km/tot));
+}
+const srcTag=s=>s==="pub"?`<span class="src" title="Published NTC fare (6 Jul 2026)"><span class="d dp"></span>NTC published</span>`:s==="adm"?`<span class="src" title="Set by operator"><span class="d da"></span>Operator set</span>`:s==="derived"?`<span class="src" title="Published normal fare × NTC class multiplier"><span class="d dp"></span>NTC-based</span>`:`<span class="src" title="Calculated from fare rules"><span class="d de"></span>Estimated</span>`;
+
+
+/* =====================================================================
+   4b. ACCOUNTS, COMPANIES, FLEET, NOTIFICATIONS  (data layer)
+   In production this block is replaced by API calls to a server
+   (auth, database, SMS/e-mail gateway). Everything else stays.
+   ===================================================================== */
+const ROLES={passenger:"Passenger",conductor:"Conductor",driver:"Driver",owner:"Bus owner",company:"Company manager",admin:"System admin"};
+const STAFF=["conductor","driver","owner","company"];
+const pw=p=>"h"+hash("yathra|"+p).toString(36)+hash(p+"|v2").toString(36);
+const COMPANY_SEED=[
+ {id:"c1",name:"SLTB – Colombo Central Depot",type:"SLTB"},
+ {id:"c2",name:"SLTB – Kandy Depot",type:"SLTB"},
+ {id:"c3",name:"Ruhuna Express Lines (Pvt) Ltd",type:"Private"},
+ {id:"c4",name:"Hill Country Transit (Pvt) Ltd",type:"Private"},
+ {id:"c5",name:"Northern Star Lines (Pvt) Ltd",type:"Private"},
+ {id:"c6",name:"Kandy Intercity Coaches (Pvt) Ltd",type:"Private"}];
+const ROUTE_COS={r1:["c6","c2"],r2:["c3","c1"],r3:["c3","c1"],r4:["c3"],r5:["c3"],r6:["c4","c1"],r7:["c5","c1"],r8:["c5","c1"],r9:["c5","c1"],r10:["c1"],r11:["c1","c3"],r12:["c1"],r13:["c2","c6"],r14:["c4","c1"],r15:["c3","c1"],r16:["c4","c2"],r17:["c5","c1"]};
+const FN=["Sunil","Nimal","Kamal","Ruwan","Chaminda","Pradeep","Saman","Lasantha","Tharindu","Dinesh","Mahesh","Asanka","Nuwan","Roshan","Suresh","Rajendran","Kumaran","Mohamed","Fazil","Priyantha","Janaka","Ajith","Upul","Gayan","Indika","Sampath"];
+const LN=["Perera","Fernando","Silva","Bandara","Jayasinghe","Wickramasinghe","Rajapaksha","Gunawardena","Herath","Dissanayake","Kumara","Rathnayake","Senanayake","Pathirana","Sivakumar","Nazeer","Ekanayake","Weerasinghe","Abeysekara","Liyanage"];
+const NSET_DEFAULT={
+ booking:{passenger:["app","sms","email"],conductor:["app","sms"],driver:["app"],owner:["app","sms"],company:["app","email"],admin:[]},
+ cancel:{passenger:["app","sms","email"],conductor:["app","sms"],driver:["app"],owner:["app"],company:["app","email"],admin:[]},
+ opcancel:{passenger:["app","sms","email"],conductor:["app","sms"],driver:["app","sms"],owner:["app"],company:["app"],admin:[]},
+ delay:{passenger:["app","sms"],conductor:["app"],driver:["app"],owner:["app"],company:["app"],admin:[]},
+ board:{passenger:["app"],conductor:[],driver:[],owner:[],company:[],admin:[]},
+ assign:{passenger:[],conductor:["app","sms"],driver:["app","sms"],owner:["app"],company:[],admin:[]}};
+const EVENTS={booking:"New booking",cancel:"Booking cancelled",opcancel:"Departure cancelled by operator",delay:"Delay alert",board:"Passenger boarded",assign:"Staff assigned to a bus"};
+const CHANNELS={app:"In-app",sms:"SMS",email:"Email"};
+
+function seedOrg(){
+  const r=rng(20261118),pick=a=>a[Math.floor(r()*a.length)],users=[],buses=[];let n=0,bn=0;
+  const mk=(role,extra)=>{const u={id:"u"+(++n),name:pick(FN)+" "+pick(LN),phone:"07"+pick([0,1,2,4,5,6,7,8])+String(Math.floor(r()*1e7)).padStart(7,"0"),email:"",role,companyId:null,pass:pw("demo123"),active:true,created:"2026-07-01T08:00:00",...(extra||{})};
+    if(!u.email)u.email=u.name.toLowerCase().replace(/[^a-z]+/g,".")+n+"@"+(role==="passenger"?"mail.lk":"staff.yathra.lk");users.push(u);return u;};
+  mk("admin",{name:"System Administrator",email:"admin@yathra.lk",phone:"0112000000",pass:pw("admin123")});
+  mk("passenger",{name:"Kasun Fernando",email:"passenger@yathra.lk",phone:"0771234567"});
+  const companies=clone(COMPANY_SEED),owners={};
+  companies.forEach(c=>{mk("company",{companyId:c.id,email:c.id==="c6"?"company@yathra.lk":undefined});owners[c.id]=[];});
+  const ownerFor=cid=>{const L=owners[cid];if(!L.length||(L.cnt=(L.cnt||0)+1)%4===0)L.push(mk("owner",{companyId:cid,email:cid==="c6"&&!L.length?"owner@yathra.lk":undefined}));return L[L.length-1].id;};
+  const pref=["NA","NB","NC","ND","NE","NF","NG"];
+  ROUTES.forEach(rt=>{const cos=ROUTE_COS[rt.id]||["c1"],cnt=Math.max(2,Math.min(24,Math.ceil((2*routeKm(rt)/rt.speed*60+40)/rt.every)+1));
+    for(let i=0;i<cnt;i++){const cid=cos[i%cos.length],co=companies.find(c=>c.id===cid),first=rt.id==="r1"&&i===0;
+      const d=mk("driver",{companyId:cid,email:first?"driver@yathra.lk":undefined}),cd=mk("conductor",{companyId:cid,email:first?"conductor@yathra.lk":undefined});
+      buses.push({id:"b"+(++bn),reg:pick(pref)+"-"+(1000+Math.floor(r()*8999)),routeId:rt.id,cls:rt.cls[i%rt.cls.length],companyId:cid,
+        ownerId:co.type==="Private"?ownerFor(cid):null,driverId:d.id,conductorId:cd.id,active:true});}});
+  return {users,companies,buses};
+}
+let USERS=store.get("users",null),COMPANIES=store.get("companies",null),FLEET=store.get("fleet",null);
+if(!USERS||!FLEET||!COMPANIES){const o=seedOrg();USERS=o.users;COMPANIES=o.companies;FLEET=o.buses;store.set("users",USERS);store.set("companies",COMPANIES);store.set("fleet",FLEET);}
+let NOTIFS=store.get("notifs",[]),OUTBOX=store.get("outbox",[]),NSET={...clone(NSET_DEFAULT),...store.get("nset",{})},XDEPS=store.get("xdeps",{}),INTEG=store.get("integ",{url:"",key:"",sms:false,email:false}),SESSION=store.get("session",null);
+
+function reloadState(){STOPS=store.get("stops",STOPS);ROUTES=store.get("routes",ROUTES);RULES=store.get("rules",RULES);HISTORY=store.get("history",HISTORY);BOOKINGS=store.get("bookings",BOOKINGS);
+  USERS=store.get("users",USERS);COMPANIES=store.get("companies",COMPANIES);FLEET=store.get("fleet",FLEET);NOTIFS=store.get("notifs",NOTIFS);OUTBOX=store.get("outbox",OUTBOX);NSET={...clone(NSET_DEFAULT),...store.get("nset",NSET)};XDEPS=store.get("xdeps",XDEPS);INTEG=store.get("integ",INTEG);SESSION=store.get("session",null);}
+const me=()=>{const u=USERS.find(x=>x.id===SESSION);return u&&u.active?u:null;};
+const uById=id=>USERS.find(x=>x.id===id);
+const coName=id=>(COMPANIES.find(c=>c.id===id)||{}).name||"—";
+const routeOf=bus=>ROUTES.find(r=>r.id===bus.routeId);
+const initials=n=>n.split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
+
+/* --- departures (each departure is run by a specific bus) --- */
+function fleetFor(r){return FLEET.filter(b=>b.active&&b.routeId===r.id&&RULES.classes[b.cls]);}
+const spd=(r,c)=>r.speed*(c==="X"?1:c==="L"?1.12:c==="S"?1.06:1);
+/* Assigns each departure to a real bus: a bus can only leave from the terminal where it last arrived, after a 20-minute turnaround. */
+function schedule(r,date){const buses=fleetFor(r);if(!buses.length)return null;const deps=[],tot=routeKm(r);
+  [1,-1].forEach(dir=>{let k=0;for(let t=toMin(r.first)+(dir<0?Math.round(r.every/2):0);t<=toMin(r.last);t+=r.every,k++)deps.push({dir,k,t});});
+  deps.sort((a,b)=>a.t-b.t||b.dir-a.dir);const st=buses.map((b,i)=>({b,at:i%2?-1:1,free:0})),map={};
+  deps.forEach(d=>{const by=(a,b)=>a.free-b.free;const c=st.filter(x=>x.at===d.dir&&x.free<=d.t).sort(by)[0]||st.filter(x=>x.free<=d.t).sort(by)[0]||st.slice().sort(by)[0];
+    c.at=-d.dir;c.free=d.t+tot/spd(r,c.b.cls)*60+20;map[d.dir+"|"+d.k]=c.b;});return map;}
+function routeDepartures(r,date,dir){
+  const sch=schedule(r,date);if(!sch)return[];
+  const first=toMin(r.first),last=toMin(r.last),rr=rng(hash(r.id+date+dir)),out=[];let k=0;
+  for(let t=first+(dir<0?Math.round(r.every/2):0);t<=last;t+=r.every,k++){
+    const bus=sch[dir+"|"+k],c=bus.cls,ci=RULES.classes[c],speed=spd(r,c),id=[r.id,date,dir,k].join("|");
+    const br=rng(hash(id)),booked=new Set(),fill=.2+br()*.6;for(let s=1;s<=ci.seats;s++)if(br()<fill)booked.add(s);
+    const mine=BOOKINGS.filter(b=>b.tripId===id&&b.status==="Confirmed");mine.forEach(b=>b.seats.forEach(s=>booked.add(s)));
+    out.push({id,route:r,dir,k,t0:t,bus,cls:c,ci,speed,booked,bookings:mine,cancelled:XDEPS[id]||null,co:COMPANIES.find(x=>x.id===bus.companyId),rating:(3.8+rr()*1.1).toFixed(1),live:rr()>.5,
+      origin:dir>0?r.stops[0][0]:r.stops[r.stops.length-1][0],dest:dir>0?r.stops[r.stops.length-1][0]:r.stops[0][0],date});
+  }return out;}
+function etaAt(d,stopName){const r=d.route,i=r.stops.findIndex(s=>s[0]===stopName);if(i<0)return null;const km=d.dir>0?r.stops[i][1]:routeKm(r)-r.stops[i][1];return Math.round(d.t0+km/d.speed*60);}
+function busDeps(bus,date){const r=routeOf(bus);if(!r)return[];return [1,-1].flatMap(dir=>routeDepartures(r,date,dir)).filter(d=>d.bus.id===bus.id).sort((a,b)=>a.t0-b.t0);}
+
+/* --- notifications --- */
+function tmpl(ev,role,c){const b=c.b,bus=c.bus;
+  if(ev==="booking"||ev==="cancel"){const X=ev==="cancel",seats=b.seats.join(", "),when=`${niceDate(b.date)} ${b.dep}`;
+    if(role==="passenger")return X?{title:c.partial?`Seat${b.seats.length>1?"s":""} ${seats} cancelled`:"Booking cancelled",body:`${c.partial?(b.seats.length>1?"Seats ":"Seat ")+seats+" of ":""}${b.pnr} (${shortName(b.from)} → ${shortName(b.to)}, ${when}) is cancelled. Refund ${LKR(b.refund||0)} goes back to your payment method within 5 working days.`}
+      :{title:"Booking confirmed",body:`${b.pnr}: ${shortName(b.from)} → ${shortName(b.to)}, ${when}. Seats ${seats}, bus ${b.busNo}. Show your e-ticket to the conductor.`};
+    if(role==="conductor")return {title:`${X?"Cancelled":"New booking"} · ${b.busNo} · seats ${seats}`,body:`${b.pax.map(p=>p.name).join(", ")} · boards at ${shortName(b.from)} (${b.dep}), gets off at ${shortName(b.to)} · ${niceDate(b.date)}, trip leaving ${shortName(b.origin||"")} ${b.tripStart} · ${b.pnr} · ${b.contact.phone}${X?" · seats are free again":""}`};
+    if(role==="driver")return {title:`${X?"Pickup removed":"Pickup added"} · ${shortName(b.from)} ${b.dep}`,body:`${b.seats.length} passenger${b.seats.length>1?"s":""} ${X?"no longer ":""}boarding at ${b.from} at ${b.dep} on ${niceDate(b.date)} (trip leaving ${b.tripStart}). Bus ${b.busNo}.`};
+    if(role==="owner")return {title:`${b.busNo} · ${X?"booking cancelled":"new booking"} · ${LKR(b.fare.base)}`,body:`${b.pnr}: ${b.seats.length} seat${b.seats.length>1?"s":""} on Route ${b.routeNo}, ${niceDate(b.date)} trip ${b.tripStart}. Fare income ${X?"reversed":""} ${LKR(b.fare.base)}.`};
+    return {title:`${X?"Cancelled":"Booking"} ${b.pnr}`,body:`${b.busNo} · Route ${b.routeNo} · ${when} · ${b.seats.length} seat${b.seats.length>1?"s":""} · ${LKR(b.fare.total)}`};}
+  if(ev==="delay"){const base=`Bus ${c.d.bus.reg} (Route ${c.d.route.no}, leaving ${shortName(c.d.origin)} at ${fmtT(c.d.t0)} on ${niceDate(c.d.date)}) is running about ${c.min} min late${c.reason?" — "+c.reason:""}.`;
+    if(role==="passenger"&&b){const eta=etaAt(c.d,b.from);return {title:`Your bus is ${c.min} min late`,body:`${base} New pickup time at ${shortName(b.from)}: about ${fmtT((eta??0)+c.min)}. Booking ${b.pnr}.`};}
+    return {title:`Delay reported · ${c.d.bus.reg} +${c.min} min`,body:`${base} Reported by ${c.by}.`};}
+  if(ev==="opcancel"){const d=c.d,base=`${d.bus.reg} (Route ${d.route.no}) leaving ${shortName(d.origin)} at ${fmtT(d.t0)} on ${niceDate(d.date)}`;
+    if(role==="passenger")return {title:"Your bus has been cancelled",body:`The operator cancelled ${base} (${c.reason}). Booking ${b.pnr}: full refund of ${LKR(b.fare.total)}, including fees. Please book another departure.`};
+    return {title:`Departure cancelled · ${d.bus.reg} ${fmtT(d.t0)}`,body:`${base} is cancelled (${c.reason}). ${c.n} booking${c.n===1?"":"s"} refunded in full and notified.`};}
+  if(ev==="board")return {title:"You're checked in",body:`${b.pnr}: the conductor of ${b.busNo} has checked you in. Have a safe trip.`};
+  if(ev==="assign"){const r=routeOf(bus);return {title:`Assigned to ${bus.reg}`,body:`You are now the ${ROLES[role].toLowerCase()} of ${bus.reg} (${RULES.classes[bus.cls].name}) on Route ${r?r.no+" "+r.name:""}. Assigned by ${c.by}.`};}
+  return {title:ev,body:""};}
+function send(role,u,ev,c){const ch=(NSET[ev]||{})[role]||[];if(!ch.length)return;const t=new Date().toISOString();
+  if(!u||!u.active){OUTBOX.unshift({t,ch:"—",role,name:"—",to:"—",body:`No active ${ROLES[role].toLowerCase()} on ${c.bus?c.bus.reg:c.d?c.d.bus.reg:"this bus"}. ${EVENTS[ev]} message not delivered.`,status:"failed"});return;}
+  const m=tmpl(ev,role,c),ref=c.b?c.b.pnr:"",trip=c.b?c.b.tripId:c.d?c.d.id:"";
+  if(ch.includes("app")){const n={id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),to:u.id,ev,title:m.title,body:m.body,ref,trip,t,read:false};NOTIFS.unshift(n);if(u.id===SESSION&&document.hidden&&pushOn())showPush(n);}
+  if(ch.includes("sms")){const e={t,ch:"SMS",role,name:u.name,to:u.phone,body:`Yathra: ${m.title}. ${m.body}`.slice(0,320),status:"sent"};OUTBOX.unshift(e);relaySend(e);}
+  if(ch.includes("email")){const e={t,ch:"Email",role,name:u.name,to:u.email,subject:`[Yathra] ${m.title}`,text:m.body,body:`Subject: [Yathra] ${m.title}\n\n${m.body}`,status:"sent"};OUTBOX.unshift(e);relaySend(e);}}
+function crewOf(bus){const rec=[["conductor",uById(bus.conductorId)],["driver",uById(bus.driverId)]];if(bus.ownerId)rec.push(["owner",uById(bus.ownerId)]);
+  USERS.filter(u=>u.role==="company"&&u.companyId===bus.companyId&&u.active).forEach(u=>rec.push(["company",u]));
+  USERS.filter(u=>u.role==="admin"&&u.active).forEach(u=>rec.push(["admin",u]));return rec;}
+function finishNotify(){NOTIFS=NOTIFS.slice(0,600);OUTBOX=OUTBOX.slice(0,600);saveAll();renderNav();}
+function notify(ev,c){
+  if(ev==="assign")send(c.role,c.user,ev,c);
+  else if(ev==="board")send("passenger",uById(c.b.userId),ev,c);
+  else{send("passenger",uById(c.b.userId),ev,c);if(c.bus)crewOf(c.bus).forEach(([r,u])=>send(r,u,ev,c));}
+  finishNotify();}
+function notifyDelay(d,min,reason,by){
+  const bks=BOOKINGS.filter(b=>b.tripId===d.id&&b.status==="Confirmed");
+  bks.forEach(b=>send("passenger",uById(b.userId),"delay",{d,min,reason,by,b}));
+  crewOf(d.bus).forEach(([r,u])=>send(r,u,"delay",{d,min,reason,by}));
+  finishNotify();return bks.length;}
+
+
+/* --- QR scanning (camera, or a photo as fallback) --- */
+function stopScan(){if(S.scan){cancelAnimationFrame(S.scan.raf);S.scan.stream&&S.scan.stream.getTracks().forEach(t=>t.stop());S.scan=null;}}
+async function scanModal(){
+  modal("Scan ticket QR",`<div class="scanbox"><video id="sc-v" playsinline muted></video><div class="scanframe"></div></div><div class="sm muted" id="sc-msg" style="margin-top:10px">Starting the camera…</div>
+   <label class="btn s ghost" style="margin-top:10px;cursor:pointer">Scan from a photo<input type="file" accept="image/*" capture="environment" id="sc-file" style="display:none"></label>`,[{label:"Close",cls:"ghost"}]);
+  $("sc-file").onchange=e=>{const f=e.target.files[0];if(f)decodeFile(f);};
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("sc-msg").textContent="The camera isn't available in this window. Take a photo of the QR code instead.";return;}
+  try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+    if(!$("modal").classList.contains("on")){stream.getTracks().forEach(t=>t.stop());return;}
+    const v=$("sc-v");v.srcObject=stream;await v.play();S.scan={stream};$("sc-msg").textContent="Point the camera at the QR code on the passenger's e-ticket.";
+    const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});let det=null;try{if("BarcodeDetector" in window)det=new BarcodeDetector({formats:["qr_code"]});}catch(e){}
+    const tick=async()=>{if(!S.scan)return;if(v.readyState>=2){let txt=null;
+      try{if(det){const r=await det.detect(v);if(r[0])txt=r[0].rawValue;}else if(window.jsQR){c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0);const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:"dontInvert"});if(r)txt=r.data;}}catch(e){}
+      if(txt)return onScanned(txt);}
+      if(S.scan)S.scan.raf=requestAnimationFrame(tick);};tick();
+  }catch(e){$("sc-msg").textContent="Couldn't open the camera (permission was refused, or this window blocks it). Take a photo of the QR code instead.";}}
+function decodeFile(f){const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,1400/Math.max(img.width,img.height));c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);const r=window.jsQR?jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height):null;URL.revokeObjectURL(img.src);
+  if(r)onScanned(r.data);else $("sc-msg").textContent="No QR code found in that photo. Try again closer, with the code in focus.";};img.src=URL.createObjectURL(f);}
+function onScanned(txt){stopScan();hideModal();const p=parseQR(txt);if(p.err)return modal("Not a valid ticket",`<p>${esc(p.err)}</p>`,[{label:"OK"}]);try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}verifyPnr(p.pnr);}
+
+/* --- phone / browser notifications --- */
+const pushKey=()=>"push_"+SESSION;
+const pushOn=()=>("Notification" in window)&&Notification.permission==="granted"&&store.get(pushKey(),false);
+async function enablePush(){closePanels();
+  if(!("Notification" in window))return modal("Not available here","<p>This window can't show phone notifications. Open Yathra from its GitHub Pages link, or install it to your home screen, then turn them on again.</p>",[{label:"OK"}]);
+  try{const p=await Notification.requestPermission();if(p!=="granted")return toast("Notifications are blocked. Allow them in your browser's site settings.");
+    store.set(pushKey(),true);showPush({title:"Notifications are on",body:"You'll get booking, delay and cancellation alerts on this device."});toast("Phone notifications turned on");}
+  catch(e){toast("This window can't ask for notification permission");}}
+function disablePush(){closePanels();store.set(pushKey(),false);toast("Phone notifications turned off");}
+async function showPush(n){try{const opt={body:n.body,icon:"icon.svg",badge:"icon.svg",tag:n.id||"yathra",data:{ref:n.ref||""}};
+  const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)return reg.showNotification(n.title,opt);new Notification(n.title,opt);}catch(e){}}
+
+/* --- real SMS / email through the relay server (relay/ folder) --- */
+const toIntl=p=>{const d=String(p).replace(/\D/g,"");return d.startsWith("94")?d:"94"+d.replace(/^0/,"");};
+function relaySend(e){const ch=e.ch==="SMS"?"sms":"email";if(!INTEG.url||!INTEG[ch])return;e.status="queued";
+  const body=ch==="sms"?{channel:"sms",to:toIntl(e.to),message:e.body}:{channel:"email",to:e.to,subject:e.subject,text:e.text};
+  fetch(INTEG.url.replace(/\/$/,"")+"/notify",{method:"POST",headers:{"Content-Type":"application/json",...(INTEG.key?{"X-Relay-Key":INTEG.key}:{})},body:JSON.stringify(body)})
+   .then(async r=>{const j=await r.json().catch(()=>({}));e.status=r.ok&&j.ok?"delivered":"failed";e.info=j.error||j.provider||("HTTP "+r.status);})
+   .catch(()=>{e.status="failed";e.info="Relay unreachable";})
+   .finally(()=>{store.set("outbox",OUTBOX);if(!$("v-admin").classList.contains("hidden")&&S.atab==="notify")aNotify();});}
+function aInteg(){$("abody").innerHTML=`<div class="g2" style="align-items:start"><div class="card"><div class="sec">Real SMS and email</div>
+  <div class="sm muted" style="margin:4px 0 14px">Connect the Yathra relay from the repo's <code>relay/</code> folder. It sends SMS through Notify.lk and email through Resend, and keeps their API keys on the server.</div>
+  <label class="lb">Relay URL</label><input class="in" id="ig-url" placeholder="https://yathra-relay.onrender.com" value="${esc(INTEG.url)}"><div style="height:8px"></div>
+  <label class="lb">Relay access key</label><input class="in" id="ig-key" value="${esc(INTEG.key)}" placeholder="RELAY_KEY from the server's settings"><div style="height:10px"></div>
+  <label class="ck" style="font-size:14px"><input type="checkbox" id="ig-sms" ${INTEG.sms?"checked":""}> Send real SMS</label><label class="ck" style="font-size:14px;margin-top:4px"><input type="checkbox" id="ig-email" ${INTEG.email?"checked":""}> Send real email</label>
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" onclick="saveInteg()">Save</button><button class="btn ghost" onclick="testRelay('sms')">Send a test SMS to me</button><button class="btn ghost" onclick="testRelay('email')">Send a test email to me</button></div>
+  <div class="sm muted" id="ig-res" style="margin-top:10px"></div></div>
+  <div class="card"><div class="sec">How alerts reach people</div><ol class="sm" style="padding-left:18px;line-height:1.75;margin:8px 0 0">
+   <li><b>In-app:</b> the bell icon, for every signed-in role.</li>
+   <li><b>Phone notifications:</b> each person turns them on from their account menu. They appear even when the app is in the background (needs the GitHub Pages link or the installed app).</li>
+   <li><b>SMS:</b> the relay sends them through Notify.lk to the passenger, conductor, driver and owner.</li>
+   <li><b>Email:</b> the relay sends them through Resend.</li></ol>
+   <div class="note" style="margin-top:12px">This claude.ai preview blocks connections to other servers, camera access and notifications. All three work in the GitHub Pages copy.</div></div></div>`;}
+function saveInteg(){INTEG={url:$("ig-url").value.trim(),key:$("ig-key").value.trim(),sms:$("ig-sms").checked,email:$("ig-email").checked};store.set("integ",INTEG);toast("Settings saved");}
+function testRelay(ch){saveInteg();if(!INTEG.url){$("ig-res").textContent="Enter the relay URL first.";return;}const u=me(),t=new Date().toISOString();
+  const e={t,ch:ch==="sms"?"SMS":"Email",role:u.role,name:u.name,to:ch==="sms"?u.phone:u.email,body:"Yathra test message. If you got this, real delivery works.",subject:"[Yathra] Test message",text:"If you got this, real email delivery from Yathra works.",status:"sent"};
+  const was=INTEG[ch];INTEG[ch]=true;OUTBOX.unshift(e);relaySend(e);INTEG[ch]=was;$("ig-res").textContent="Test sent. The result appears in Notifications → SMS & email log within a few seconds.";}
+
+/* --- auth --- */
+function findLogin(id){const k=id.trim().toLowerCase(),digits=k.replace(/\D/g,"");
+  return USERS.find(u=>u.email.toLowerCase()===k)||(digits.length>=9?USERS.find(u=>u.phone.replace(/\D/g,"").slice(-9)===digits.slice(-9)):null);}
+function requireLogin(after,msg){S.after=after;S.authMsg=msg;show("auth");renderAuth("in");}
+function renderAuth(mode){S.amode=mode||S.amode||"in";const up=S.amode==="up";
+  const demo=[["admin","admin@yathra.lk","admin123"],["company","company@yathra.lk","demo123"],["owner","owner@yathra.lk","demo123"],["conductor","conductor@yathra.lk","demo123"],["driver","driver@yathra.lk","demo123"],["passenger","passenger@yathra.lk","demo123"]];
+  $("v-auth").innerHTML=`<div class="authwrap"><div class="card authcard">
+    <div class="sec" style="font-size:20px;letter-spacing:-.3px">${up?"Create a passenger account":"Sign in"}</div>
+    <div class="sm muted" style="margin-top:2px">${up?"Staff accounts are created by your company or the system admin.":"Passengers, crew, bus owners, companies and admins all sign in here."}</div>
+    ${S.authMsg?`<div class="note" style="margin-top:12px">${esc(S.authMsg)}</div>`:""}
+    <div class="tabs" style="margin:16px 0 14px;display:inline-flex"><button class="${up?"":"on"}" onclick="renderAuth('in')">Sign in</button><button class="${up?"on":""}" onclick="renderAuth('up')">Create account</button></div>
+    <form id="authf" onsubmit="event.preventDefault();${up?"doSignUp()":"doSignIn()"}">
+      ${up?`<label class="lb">Full name</label><input class="in" id="au-name" autocomplete="name"><div style="height:10px"></div>
+      <div class="g2"><div><label class="lb">Mobile</label><input class="in" id="au-phone" placeholder="07XXXXXXXX" autocomplete="tel"></div><div><label class="lb">Email</label><input class="in" id="au-email" autocomplete="email"></div></div><div style="height:10px"></div>`
+      :`<label class="lb">Email or mobile number</label><input class="in" id="au-id" autocomplete="username"><div style="height:10px"></div>`}
+      <label class="lb">Password</label><input class="in" id="au-pass" type="password" autocomplete="${up?"new-password":"current-password"}">
+      <div class="err" id="au-err"></div>
+      <button class="btn" style="width:100%">${up?"Create account":"Sign in"}</button>
+    </form></div>
+   <div class="card authcard"><div class="sec">Demo accounts</div><div class="sm muted" style="margin-bottom:10px">Each role opens its own console. The crew, owner and company accounts all work on the same bus (Route 1, ${esc((FLEET[0]||{}).reg||"")}), so you can follow one booking from start to finish.</div>
+    <table class="t">${demo.map(([r,e,p])=>`<tr><td><b>${ROLES[r]}</b><div class="sm muted">${e} · ${p}</div></td><td style="text-align:right"><button class="btn s ghost" onclick="demoLogin('${e}','${p}')">Use</button></td></tr>`).join("")}</table></div></div>`;
+  setTimeout(()=>{const f=$(up?"au-name":"au-id");f&&f.focus();},50);}
+function demoLogin(e,p){renderAuth("in");$("au-id").value=e;$("au-pass").value=p;doSignIn();}
+function doSignIn(){const u=findLogin($("au-id").value),p=$("au-pass").value;const err=m=>$("au-err").textContent=m;
+  if(!u||u.pass!==pw(p))return err("Wrong email/mobile or password.");if(!u.active)return err("This account is suspended. Contact your company or the system admin.");
+  startSession(u);}
+function doSignUp(){const name=$("au-name").value.trim(),phone=$("au-phone").value.replace(/[\s-]/g,""),email=$("au-email").value.trim().toLowerCase(),p=$("au-pass").value,err=m=>$("au-err").textContent=m;
+  if(name.length<3)return err("Enter your full name.");if(!/^(?:\+94|0)7\d{8}$/.test(phone))return err("Enter a Sri Lankan mobile number (07XXXXXXXX).");
+  if(!/^\S+@\S+\.\S+$/.test(email))return err("Enter a valid email address.");if(p.length<6)return err("Use at least 6 characters for the password.");
+  if(findLogin(email)||findLogin(phone))return err("An account with this email or mobile already exists. Sign in instead.");
+  const u={id:"u"+Date.now().toString(36),name,phone,email,role:"passenger",companyId:null,pass:pw(p),active:true,created:new Date().toISOString()};USERS.push(u);saveAll();startSession(u);}
+function startSession(u){SESSION=u.id;store.set("session",u.id);renderNav();toast("Signed in as "+u.name);const a=S.after;S.after=null;S.authMsg=null;
+  if(a)a();else nav(u.role==="admin"?"admin":STAFF.includes(u.role)?"staff":"book");}
+function signOut(){SESSION=null;store.set("session",null);closePanels();renderNav();S.contact={};nav("book");toast("Signed out");}
+
+/* --- header nav, bell, user menu --- */
+function renderNav(){const u=me(),unread=u?NOTIFS.filter(n=>n.to===u.id&&!n.read).length:0,th=document.documentElement.dataset.theme;
+  $("nav").innerHTML=`<button data-v="book" onclick="nav('book')">${ic("search")}<span class="lbl">Book</span></button>
+   ${u?`<button data-v="trips" onclick="nav('trips')">${ic("ticket")}<span class="lbl">My trips</span>${(()=>{const n=BOOKINGS.filter(b=>b.userId===u.id&&b.status==="Confirmed"&&!isPast(b)).length;return n?`<span class="badge">${n}</span>`:""})()}</button>`:""}
+   ${u&&STAFF.includes(u.role)?`<button data-v="staff" onclick="nav('staff')">${ic("bus")}<span class="lbl">Console</span></button>`:""}
+   ${u&&u.role==="admin"?`<button data-v="admin" onclick="nav('admin')">${ic("grid")}<span class="lbl">Admin</span></button>`:""}
+   <span style="width:6px"></span>
+   ${u?`<button class="iconbtn bell" id="bellBtn" title="Notifications" onclick="event.stopPropagation();toggleBell()">${ic("bell")}${unread?`<span class="dot">${unread>99?"99+":unread}</span>`:""}</button>`:""}
+   <button class="iconbtn" id="themeBtn" title="Dark / light" onclick="toggleTheme()">${ic(th==="dark"?"sun":"moon")}</button>
+   ${u?`<button class="avatar" title="${esc(u.name)}" onclick="event.stopPropagation();toggleUser()">${esc(initials(u.name))}</button>`:`<button class="btn s" style="margin-left:4px" onclick="requireLogin(null,null)">Sign in</button>`}`;
+  const cur=["book","trips","staff","admin"].find(v=>!$("v-"+v).classList.contains("hidden"))||($("v-ticket").classList.contains("hidden")?"":"trips");
+  document.querySelectorAll("#nav [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===cur));
+  if($("npanel").classList.contains("on"))renderBellPanel();}
+function closePanels(){$("npanel").classList.remove("on");$("udrop").classList.remove("on");}
+function toggleUser(){const u=me();if(!u)return;$("npanel").classList.remove("on");const d=$("udrop");
+  d.innerHTML=`<div style="padding:14px 16px;border-bottom:1px solid var(--line)"><b>${esc(u.name)}</b><div class="sm muted">${ROLES[u.role]}${u.companyId?" · "+esc(coName(u.companyId)):""}</div><div class="sm muted">${esc(u.email)} · ${esc(u.phone)}</div></div>
+   <button class="mi" onclick="closePanels();accountModal()">Account &amp; password</button>${pushOn()?`<button class="mi" onclick="disablePush()">Phone notifications: on · turn off</button>`:`<button class="mi" onclick="enablePush()">Turn on phone notifications</button>`}<button class="mi" onclick="signOut()">Sign out</button>`;d.classList.toggle("on");}
+function toggleBell(){$("udrop").classList.remove("on");const p=$("npanel");p.classList.toggle("on");if(p.classList.contains("on"))renderBellPanel();}
+function renderBellPanel(){const u=me();if(!u)return;const list=NOTIFS.filter(n=>n.to===u.id).slice(0,40);
+  $("npanel").innerHTML=`<div class="ph"><b>Notifications</b>${list.some(n=>!n.read)?`<a href="#" onclick="markAll();return false" class="sm">Mark all as read</a>`:""}</div>
+   ${list.length?list.map(n=>`<div class="ni ${n.read?"":"unread"}" onclick="openNotif('${n.id}')"><div class="nt"><span>${esc(n.title)}</span><span class="sm muted">${ago(n.t)}</span></div><div class="sm muted">${esc(n.body)}</div></div>`).join(""):`<div class="empty sm">No notifications yet</div>`}`;}
+function ago(t){const s=(Date.now()-new Date(t))/1000;return s<60?"now":s<3600?Math.floor(s/60)+"m":s<86400?Math.floor(s/3600)+"h":new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"});}
+function markAll(){const u=me();NOTIFS.forEach(n=>{if(n.to===u.id)n.read=true;});saveAll();renderNav();}
+function openNotif(id){const n=NOTIFS.find(x=>x.id===id),u=me();if(!n)return;n.read=true;saveAll();closePanels();renderNav();
+  if(u.role==="admin"){nav("admin");$("atabs").querySelector('[data-at=bookings]').click();return;}
+  if(STAFF.includes(u.role)&&n.trip){const p=n.trip.split("|");S.sdate=p[1];S.sopen=n.trip;nav("staff");return;}
+  if(n.ref&&BOOKINGS.find(b=>b.pnr===n.ref))return showTicket(n.ref);nav("trips");}
+function accountModal(){const u=me();modal("Account",`<div class="sm muted" style="margin-bottom:10px">${ROLES[u.role]}${u.companyId?" · "+esc(coName(u.companyId)):""}</div>
+  <label class="lb">Full name</label><input class="in" id="ac-name" value="${esc(u.name)}"><div style="height:8px"></div>
+  <div class="g2"><div><label class="lb">Mobile</label><input class="in" id="ac-phone" value="${esc(u.phone)}"></div><div><label class="lb">Email</label><input class="in" id="ac-email" value="${esc(u.email)}"></div></div><div style="height:8px"></div>
+  <label class="lb">New password (optional)</label><input class="in" id="ac-pass" type="password"><div class="err" id="ac-err"></div>`,
+  [{label:"Cancel",cls:"ghost"},{label:"Save",keep:true,fn:()=>{const e=m=>{$("ac-err").textContent=m;return false;};const ph=$("ac-phone").value.replace(/[\s-]/g,""),em=$("ac-email").value.trim().toLowerCase();
+    if($("ac-name").value.trim().length<3)return e("Enter your full name.");if(!/^(?:\+94|0)\d{9}$/.test(ph))return e("Enter a valid phone number.");
+    const clash=USERS.find(x=>x.id!==u.id&&(x.email.toLowerCase()===em||x.phone===ph));if(clash)return e("That email or phone is used by another account.");
+    if($("ac-pass").value&&$("ac-pass").value.length<6)return e("Use at least 6 characters for the password.");
+    u.name=$("ac-name").value.trim();u.phone=ph;u.email=em;if($("ac-pass").value)u.pass=pw($("ac-pass").value);saveAll();renderNav();toast("Account updated");}}]);}
+
+/* --- live updates from other tabs (e.g. passenger books while conductor console is open) --- */
+window.addEventListener("storage",e=>{if(!e.key||!e.key.startsWith("yathra2_"))return;const seen=new Set(NOTIFS.map(n=>n.id));reloadState();renderNav();
+  const u=me();if(e.key==="yathra2_notifs"&&u){const fresh=NOTIFS.filter(n=>n.to===u.id&&!n.read&&!seen.has(n.id));if(fresh[0])toast(fresh[0].title);if(pushOn())fresh.slice(0,3).forEach(showPush);}
+  if(!$("v-staff").classList.contains("hidden"))renderStaff();if(!$("v-trips").classList.contains("hidden"))renderTrips();if(!$("v-admin").classList.contains("hidden")&&!["add","routes","rules"].includes(S.atab))renderAdmin();});
+
+/* =====================================================================
+   STAFF CONSOLES
+   ===================================================================== */
+function myBuses(u){return FLEET.filter(b=>u.role==="conductor"?b.conductorId===u.id:u.role==="driver"?b.driverId===u.id:u.role==="owner"?b.ownerId===u.id:u.role==="company"?b.companyId===u.companyId:true);}
+function dateChips(){const d=today(),out=[];if(!S.sdate)S.sdate=iso(d);for(let k=-1;k<7;k++){const x=new Date(d);x.setDate(d.getDate()+k);const s=iso(x);
+  out.push(`<button class="${s===S.sdate?"on":""}" onclick="S.sdate='${s}';S.sopen=null;renderStaff()">${k===0?"Today":k===-1?"Yesterday":k===1?"Tomorrow":x.toLocaleDateString("en-GB",{weekday:"short"})}<b>${x.getDate()} ${x.toLocaleDateString("en-GB",{month:"short"})}</b></button>`);}
+  return `<div class="dates" style="margin:0 0 14px">${out.join("")}</div>`;}
+function renderStaff(){const u=me();if(!u||!STAFF.includes(u.role))return;if(!S.sdate)S.sdate=iso(today());
+  const head=`<div class="adm-top"><div style="margin-right:auto"><h2>${ROLES[u.role]} console</h2><div class="sm muted">${esc(u.name)}${u.companyId?" · "+esc(coName(u.companyId)):""}</div></div>
+   ${u.role==="conductor"?`<form style="display:flex;gap:6px" onsubmit="event.preventDefault();verifyTicket()"><input class="in" id="vpnr" placeholder="Booking ref, e.g. YT…" style="width:200px;height:32px"><button class="btn s ghost">Check</button><button type="button" class="btn s" onclick="scanModal()">${ic("scan",14)}Scan QR</button></form>`:""}</div>`;
+  const buses=myBuses(u);
+  $("v-staff").innerHTML=`<div class="adm">${head}${["conductor","driver"].includes(u.role)?crewView(u,buses):mgmtView(u,buses)}</div>`;
+  if(S.sopen){const el=document.querySelector(`[data-dep="${CSS.escape(S.sopen)}"]`);el&&el.scrollIntoView({block:"center"});}}
+function crewView(u,buses){
+  if(!buses.length)return `<div class="card empty">You aren't assigned to a bus yet. Your company or the bus owner assigns crew to buses.</div>`;
+  if(!S.sbus||!buses.find(b=>b.id===S.sbus))S.sbus=buses[0].id;const bus=buses.find(b=>b.id===S.sbus),r=routeOf(bus);
+  const deps=busDeps(bus,S.sdate),now=new Date(),nowMin=S.sdate===iso(now)?now.getHours()*60+now.getMinutes():S.sdate<iso(now)?99999:-1;
+  if(!S.sopen){const nx=deps.find(d=>d.t0+60>nowMin&&d.bookings.length)||deps.find(d=>d.bookings.length);if(nx)S.sopen=nx.id;}
+  const tot=deps.reduce((s,d)=>s+d.bookings.reduce((a,b)=>a+b.seats.length,0),0);
+  const other=u.role==="conductor"?["Driver",uById(bus.driverId)]:["Conductor",uById(bus.conductorId)];
+  return `${buses.length>1?`<div class="quick" style="margin:0 0 10px">${buses.map(b=>`<button class="chip ${b.id===bus.id?"on":""}" onclick="S.sbus='${b.id}';S.sopen=null;renderStaff()">${b.reg}</button>`).join("")}</div>`:""}
+   <div class="kpis"><div class="card kpi"><div class="l">Bus</div><div class="v">${bus.reg}</div><div class="sm muted">${RULES.classes[bus.cls].name} · ${RULES.classes[bus.cls].seats} seats</div></div>
+    <div class="card kpi"><div class="l">Route</div><div class="v">${esc(r?r.no:"—")}</div><div class="sm muted">${esc(r?r.name:"")}</div></div>
+    <div class="card kpi"><div class="l">Departures on this date</div><div class="v">${deps.length}</div><div class="sm muted">both directions</div></div>
+    <div class="card kpi"><div class="l">Seats booked online</div><div class="v">${tot}</div><div class="sm muted">${other[0]}: ${esc(other[1]?other[1].name:"not assigned")}</div></div></div>
+   ${dateChips()}
+   ${deps.length?deps.map(d=>depCard(u,d,nowMin)).join(""):`<div class="card empty">No departures for this bus on this date.</div>`}`;}
+function depCard(u,d,nowMin){const open=S.sopen===d.id,seats=d.bookings.reduce((a,b)=>a+b.seats.length,0),gone=d.t0+((d.route.stops.length&&routeKm(d.route))/d.speed*60)<nowMin,started=d.t0<=nowMin;
+  const st=d.cancelled?`<span class="status x">Cancelled</span>`:gone?`<span class="status past">Completed</span>`:started?`<span class="status" style="color:var(--brand)">On the road</span>`:`<span class="status past" style="color:var(--ink2)">Scheduled</span>`;
+  let body="";
+  if(open){const stops=d.dir>0?d.route.stops.map(s=>s[0]):d.route.stops.map(s=>s[0]).reverse();
+    if(u.role==="conductor"){const rows=d.bookings.flatMap(b=>b.pax.map(p=>({b,p}))).sort((a,b)=>stops.indexOf(a.b.from)-stops.indexOf(b.b.from)||a.p.seat-b.p.seat);
+      body=rows.length?`<div class="rt-scroll"><table class="t"><thead><tr><th>Seat</th><th>Passenger</th><th>Boards at</th><th>Gets off</th><th>Booking</th><th>Phone</th><th></th></tr></thead><tbody>
+        ${rows.map(({b,p})=>`<tr><td><b>${p.seat}</b></td><td>${esc(p.name)}<div class="sm muted">${esc(p.age)} · ${esc(p.gender)}</div></td><td>${esc(shortName(b.from))}<div class="sm muted">${fmtT(etaAt(d,b.from))}</div></td><td>${esc(shortName(b.to))}</td><td class="sm">${b.pnr}</td><td class="sm">${esc(b.contact.phone)}</td>
+        <td style="text-align:right">${b.boarded?`<span class="status">Boarded</span>`:`<button class="btn s ghost" onclick="markBoarded('${b.pnr}')">Check in</button>`}</td></tr>`).join("")}</tbody></table></div>`
+        :`<div class="sm muted">No online bookings on this departure yet. You'll be notified when one comes in.</div>`;}
+    else{body=`<div class="sm muted" style="margin-bottom:8px">Stops with online passengers to pick up or drop off:</div><ul class="pick">${stops.map(n=>{const up=d.bookings.filter(b=>b.from===n).reduce((a,b)=>a+b.seats.length,0),dn=d.bookings.filter(b=>b.to===n).reduce((a,b)=>a+b.seats.length,0);
+        return `<li class="${up||dn?"on":""}"><span class="tt">${fmtT(etaAt(d,n))}</span><span>${esc(n)}</span><span class="cnt">${up?`<span class="tag"><b>${up}</b>&nbsp;pick up</span>`:""}${dn?`<span class="tag">${dn} drop off</span>`:""}</span></li>`;}).join("")}</ul>`;}
+    body=`<div class="db">${d.cancelled?`<div class="note" style="margin-bottom:10px;border-color:var(--danger)">Cancelled by the operator: ${esc(d.cancelled.reason)}. Passengers were refunded and told.</div>`:""}${body}<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${gone||d.cancelled?"":`<button class="btn s ghost" onclick="delayModal('${d.id}')">${ic("clock",14)}Report a delay</button>`}<span class="sm muted" style="align-self:center">${d.booked.size} of ${d.ci.seats} seats taken in total (online and at the counter)</span></div></div>`;}
+  return `<div class="card dep ${open?"open":""}" data-dep="${esc(d.id)}"><div class="dh" onclick="S.sopen=S.sopen==='${d.id}'?null:'${d.id}';renderStaff()">
+    <div class="t">${fmtT(d.t0)}</div><div style="flex:1;min-width:0"><b>${esc(shortName(d.origin))} → ${esc(shortName(d.dest))}</b><div class="sm muted">Arrives ${fmtT(etaAt(d,d.dest))} · ${d.route.stops.length} stops</div></div>
+    ${seats?`<span class="tag"><span class="d da"></span>${seats} online seat${seats>1?"s":""}</span>`:`<span class="sm muted">No online bookings</span>`}${st}<span class="chev">${open?"−":"+"}</span></div>${body}</div>`;}
+function cancelDepModal(){const u=me(),buses=(u.role==="admin"?FLEET:myBuses(u)).filter(b=>b.active);
+  modal("Cancel a departure",`<p class="sm muted" style="margin-top:0">Everyone booked on this departure gets a full refund, fees included, plus an SMS, email and app alert. The crew is told too.</p>
+   <div class="g2"><div><label class="lb">Bus</label><select class="in" id="cd-bus">${buses.map(b=>`<option value="${b.id}">${b.reg} · Route ${esc((routeOf(b)||{}).no||"")}</option>`).join("")}</select></div>
+   <div><label class="lb">Date</label><input class="in" type="date" id="cd-date" value="${iso(today())}"></div></div><div style="height:8px"></div>
+   <label class="lb">Departure</label><select class="in" id="cd-dep"></select><div style="height:8px"></div>
+   <label class="lb">Reason</label><select class="in" id="cd-why"><option>Bus breakdown</option><option>No driver available</option><option>Road closure</option><option>Severe weather</option><option>Other operational reason</option></select><div class="err" id="cd-err"></div>`,
+   [{label:"Close",cls:"ghost"},{label:"Cancel departure",cls:"red",keep:true,fn:()=>{const id=$("cd-dep").value;if(!id){$("cd-err").textContent="Pick a departure.";return false;}cancelDeparture(id,$("cd-why").value);}}]);
+  const fill=()=>{const bus=FLEET.find(b=>b.id===$("cd-bus").value),deps=bus?busDeps(bus,$("cd-date").value).filter(d=>!d.cancelled):[];
+    $("cd-dep").innerHTML=deps.length?deps.map(d=>`<option value="${esc(d.id)}">${fmtT(d.t0)} ${esc(shortName(d.origin))} → ${esc(shortName(d.dest))} · ${d.bookings.length} booking${d.bookings.length===1?"":"s"}</option>`).join(""):`<option value="">No departures</option>`;};
+  $("cd-bus").onchange=fill;$("cd-date").onchange=fill;fill();}
+function cancelDeparture(id,reason){const d=findDep(id);XDEPS[id]={reason,by:me().id,t:new Date().toISOString()};
+  const bks=BOOKINGS.filter(b=>b.tripId===id&&b.status==="Confirmed");
+  bks.forEach(b=>{b.status="Cancelled by operator";b.refund=(b.refund||0)+b.fare.total;send("passenger",uById(b.userId),"opcancel",{d,b,reason});});
+  crewOf(d.bus).forEach(([r,u])=>send(r,u,"opcancel",{d,reason,n:bks.length}));
+  log(`Departure ${d.bus.reg} ${fmtT(d.t0)} on ${niceDate(d.date)} cancelled (${reason}); ${bks.length} booking(s) refunded in full`);finishNotify();
+  toast(`Departure cancelled. ${bks.length} booking${bks.length===1?"":"s"} refunded and notified.`);me().role==="admin"?renderAdmin():renderStaff();}
+function findDep(tripId){const [rid,date,dir]=tripId.split("|"),r=ROUTES.find(x=>x.id===rid);return r?routeDepartures(r,date,+dir).find(d=>d.id===tripId):null;}
+function delayModal(tripId){const d=findDep(tripId),n=d.bookings.length;
+  modal(`Report a delay on ${d.bus.reg}`,`<p class="sm muted" style="margin-top:0">Trip leaving ${esc(shortName(d.origin))} at ${fmtT(d.t0)}. An alert goes to ${n} booking${n===1?"":"s"}, plus the bus owner and the company.</p>
+   <div class="g2"><div><label class="lb">Delay</label><select class="in" id="dl-min">${[10,15,20,30,45,60,90].map(m=>`<option value="${m}">${m} minutes</option>`).join("")}</select></div>
+   <div><label class="lb">Reason (optional)</label><select class="in" id="dl-why"><option value="">—</option><option>Heavy traffic</option><option>Breakdown, being repaired</option><option>Weather</option><option>Road closure</option></select></div></div>`,
+   [{label:"Cancel",cls:"ghost"},{label:"Send alert",fn:()=>{const k=notifyDelay(d,+$("dl-min").value,$("dl-why").value,me().name+" ("+ROLES[me().role].toLowerCase()+")");toast(`Delay alert sent to ${k} booking${k===1?"":"s"} and the bus management`);renderStaff();}}]);}
+function markBoarded(pnr){const b=BOOKINGS.find(x=>x.pnr===pnr);b.boarded=true;b.boardedAt=new Date().toISOString();notify("board",{b,bus:FLEET.find(x=>x.id===b.busId)});renderStaff();toast(`${pnr} checked in`);}
+function verifyTicket(){verifyPnr($("vpnr").value.trim().toUpperCase());}
+function verifyPnr(k){const b=BOOKINGS.find(x=>x.pnr===k),u=me(),mine=myBuses(u).map(x=>x.id);
+  if(!b)return modal("Ticket not found",`<p>No booking with reference <b>${esc(k)}</b>. Check the code on the passenger's e-ticket.</p>`,[{label:"OK"}]);
+  const ok=b.status==="Confirmed"&&mine.includes(b.busId),bus=FLEET.find(x=>x.id===b.busId);
+  modal(ok?"Valid ticket":"Not valid for this bus",`<div class="note" style="margin-bottom:10px;border-color:${ok?"var(--ok)":"var(--danger)"}"><b style="color:${ok?"var(--ok)":"var(--danger)"}">${ok?"Valid":"Invalid"}</b> · ${b.status}${b.boarded?" · already checked in":""}${!mine.includes(b.busId)?" · booked on "+(bus?bus.reg:"another bus"):""}</div>
+   <div class="sm"><b>${b.pnr}</b> · ${esc(shortName(b.from))} → ${esc(shortName(b.to))} · ${niceDate(b.date)} ${b.dep}<br>Seats ${b.seats.join(", ")} · ${b.pax.map(p=>esc(p.name)).join(", ")}</div>`,
+   ok&&!b.boarded?[{label:"Close",cls:"ghost"},{label:"Check in",fn:()=>markBoarded(b.pnr)}]:[{label:"Close"}]);}
+
+/* owner / company */
+function staffSel(bus,field,role){const opts=USERS.filter(x=>x.role===role&&x.companyId===bus.companyId&&x.active);
+  return `<select class="in" style="height:32px;min-width:150px;font-size:13px" onchange="setAssign('${bus.id}','${field}',this.value)"><option value="">— Not assigned —</option>${opts.map(o=>`<option value="${o.id}" ${bus[field]===o.id?"selected":""}>${esc(o.name)}</option>`).join("")}</select>`;}
+function setAssign(busId,field,val){const bus=FLEET.find(b=>b.id===busId),role={driverId:"driver",conductorId:"conductor",ownerId:"owner"}[field];bus[field]=val||null;
+  log(`${bus.reg}: ${ROLES[role].toLowerCase()} ${val?"set to "+uById(val).name:"removed"} by ${me().name}`);
+  if(val)notify("assign",{bus,role,user:uById(val),by:me().name});else saveAll();toast(`${ROLES[role]} updated for ${bus.reg}`);}
+function fleetTable(buses,opt){return buses.length?`<div class="rt-scroll"><table class="t"><thead><tr>${opt.active?"<th>On</th>":""}<th>Bus</th><th>Route</th><th>Class</th>${opt.company?"<th>Company</th>":""}${opt.owner?"<th>Owner</th>":""}<th>Driver</th><th>Conductor</th><th style="text-align:right">Online seats</th></tr></thead><tbody>
+  ${buses.map(b=>{const r=routeOf(b),sold=BOOKINGS.filter(x=>x.busId===b.id&&x.status==="Confirmed").reduce((a,x)=>a+x.seats.length,0),co=COMPANIES.find(c=>c.id===b.companyId);
+   return `<tr><td${opt.active?"":' style="display:none"'}><label class="switch"><input type="checkbox" ${b.active?"checked":""} onchange="toggleBus('${b.id}',this.checked)"><span></span></label></td>
+    <td><b>${b.reg}</b></td><td>${esc(r?r.no:"—")}<div class="sm muted">${esc(r?r.name:"route removed")}</div></td><td>${RULES.classes[b.cls]?RULES.classes[b.cls].name:b.cls}</td>
+    ${opt.company?`<td class="sm">${esc(co?co.name:"—")}</td>`:""}${opt.owner?`<td>${co&&co.type==="Private"?staffSel(b,"ownerId","owner"):'<span class="sm muted">Depot-owned</span>'}</td>`:""}
+    <td>${opt.edit?staffSel(b,"driverId","driver"):esc((uById(b.driverId)||{}).name||"—")}</td><td>${opt.edit?staffSel(b,"conductorId","conductor"):esc((uById(b.conductorId)||{}).name||"—")}</td><td style="text-align:right">${sold}</td></tr>`;}).join("")}</tbody></table></div>`:`<div class="empty sm">No buses.</div>`;}
+function toggleBus(id,on){const b=FLEET.find(x=>x.id===id);b.active=on;log(`${b.reg} ${on?"returned to service":"taken out of service"}`);saveAll();toast(on?"Bus in service":"Bus taken out of service");}
+function bookingsTable(list,opt){opt=opt||{};return list.length?`<div class="rt-scroll"><table class="t"><thead><tr><th>Booking</th><th>Travel</th><th>Bus</th><th>Journey</th><th>Seats</th><th style="text-align:right">Amount</th><th>Status</th>${opt.act?"<th></th>":""}</tr></thead><tbody>
+  ${list.map(b=>`<tr><td><b class="sm">${b.pnr}</b><div class="sm muted">${esc((uById(b.userId)||{}).name||b.pax[0].name)}</div></td><td class="sm">${niceDate(b.date)}<br>${b.dep}</td><td class="sm">${esc(b.busNo)}<div class="muted">Route ${esc(b.routeNo)}</div></td>
+   <td class="sm">${esc(shortName(b.from))} → ${esc(shortName(b.to))}</td><td>${b.seats.join(", ")}</td><td style="text-align:right">${LKR(b.fare.total)}</td><td>${stTag(b)}${b.boarded?' <span class="sm muted">· boarded</span>':""}</td>
+   ${opt.act?`<td style="white-space:nowrap;text-align:right"><button class="btn s ghost" onclick="showTicket('${b.pnr}')">Ticket</button> ${b.status==="Confirmed"&&!isPast(b)?`<button class="btn s ghost" style="color:var(--danger)" onclick="cancelB('${b.pnr}',true)">Cancel</button>`:""}</td>`:""}</tr>`).join("")}</tbody></table></div>`:`<div class="empty sm">No bookings yet.</div>`;}
+function mgmtView(u,buses){const ids=new Set(buses.map(b=>b.id)),bks=BOOKINGS.filter(b=>ids.has(b.busId)),conf=bks.filter(b=>b.status==="Confirmed");
+  const inc=conf.reduce((s,b)=>s+b.fare.base,0),seats=conf.reduce((s,b)=>s+b.seats.length,0),co=COMPANIES.find(c=>c.id===u.companyId);
+  const staff=u.role==="company"?USERS.filter(x=>x.companyId===u.companyId&&["driver","conductor","owner"].includes(x.role)):[];
+  return `<div class="kpis"><div class="card kpi"><div class="l">Buses</div><div class="v">${buses.length}</div><div class="sm muted">${buses.filter(b=>b.active).length} in service</div></div>
+   <div class="card kpi"><div class="l">Online bookings</div><div class="v">${conf.length}</div><div class="sm muted">${bks.length-conf.length} cancelled</div></div>
+   <div class="card kpi"><div class="l">Seats sold</div><div class="v">${seats}</div><div class="sm muted">all dates</div></div>
+   <div class="card kpi"><div class="l">Fare income</div><div class="v">${LKR(inc)}</div><div class="sm muted">excluding fees</div></div></div>
+   <div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div class="sec" style="margin-right:auto">${u.role==="company"?"Fleet":"My buses"}</div><button class="btn s ghost" onclick="cancelDepModal()">Cancel a departure</button>${u.role==="company"?`<button class="btn s" onclick="busModal()">${ic("plus",14)}Add bus</button>`:""}</div>
+    <div class="sm muted" style="margin-bottom:8px">When you change who drives or conducts a bus, that person is told straight away.</div>
+    ${fleetTable(buses,{edit:true,owner:u.role==="company",active:u.role==="company"})}</div>
+   ${u.role==="company"?`<div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div class="sec" style="margin-right:auto">Staff (${staff.length})</div><button class="btn s" onclick="userModal(null,'${u.companyId}')">${ic("plus",14)}Add staff</button></div>
+    ${usersTable(staff,{company:false})}</div>`:""}
+   <div class="card"><div class="sec" style="margin-bottom:10px">Recent bookings</div>${bookingsTable(bks.slice(0,30))}</div>`;}
+function busModal(){const u=me(),cid=u.role==="company"?u.companyId:(COMPANIES[0]||{}).id;
+  modal("Add a bus",`<div class="g2"><div><label class="lb">Registration no.</label><input class="in" id="bm-reg" placeholder="NB-1234"></div>
+   <div><label class="lb">Route</label><select class="in" id="bm-route">${ROUTES.map(r=>`<option value="${r.id}">${esc(r.no)} · ${esc(r.name)}</option>`).join("")}</select></div>
+   <div><label class="lb">Class</label><select class="in" id="bm-cls">${Object.keys(RULES.classes).map(c=>`<option value="${c}">${RULES.classes[c].name}</option>`).join("")}</select></div>
+   ${u.role==="admin"?`<div><label class="lb">Company</label><select class="in" id="bm-co">${COMPANIES.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div>`:""}</div>
+   <div class="err" id="bm-err"></div><div class="sm muted">You can assign the owner, driver and conductor in the fleet table after adding the bus.</div>`,
+   [{label:"Cancel",cls:"ghost"},{label:"Add bus",keep:true,fn:()=>{const reg=$("bm-reg").value.trim().toUpperCase();if(!/^[A-Z]{2,3}-\d{4}$/.test(reg)){$("bm-err").textContent="Use the format NB-1234.";return false;}
+     if(FLEET.some(b=>b.reg===reg)){$("bm-err").textContent="That bus is already registered.";return false;}
+     const r=ROUTES.find(x=>x.id===$("bm-route").value),c=$("bm-cls").value;if(!r.cls.includes(c))r.cls.push(c);
+     FLEET.push({id:"b"+Date.now().toString(36),reg,routeId:r.id,cls:c,companyId:u.role==="admin"?$("bm-co").value:cid,ownerId:null,driverId:null,conductorId:null,active:true});
+     log(`Bus ${reg} added to Route ${r.no}`);saveAll();toast("Bus added");u.role==="admin"?renderAdmin():renderStaff();}}]);}
+
+/* users */
+function usersTable(list,opt){return list.length?`<div class="rt-scroll"><table class="t"><thead><tr><th>Name</th><th>Role</th>${opt.company!==false?"<th>Company</th>":""}<th>Mobile</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(x=>`<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(initials(x.name))}</span><b>${esc(x.name)}</b></div></td><td>${ROLES[x.role]}</td>${opt.company!==false?`<td class="sm">${x.companyId?esc(coName(x.companyId)):"—"}</td>`:""}
+   <td class="sm">${esc(x.phone)}</td><td class="sm">${esc(x.email)}</td><td>${x.active?`<span class="status">Active</span>`:`<span class="status x">Suspended</span>`}</td>
+   <td style="text-align:right"><button class="btn s ghost" onclick="userModal('${x.id}')">Edit</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty sm">No users found.</div>`;}
+function userModal(id,lockCo){const x=id?uById(id):{name:"",phone:"",email:"",role:lockCo?"driver":"passenger",companyId:lockCo||null,active:true},adm=me().role==="admin";
+  const roles=adm?Object.keys(ROLES):["driver","conductor","owner"];
+  modal(id?"Edit user":"Add user",`<label class="lb">Full name</label><input class="in" id="um-name" value="${esc(x.name)}"><div style="height:8px"></div>
+   <div class="g2"><div><label class="lb">Mobile</label><input class="in" id="um-phone" value="${esc(x.phone)}" placeholder="07XXXXXXXX"></div><div><label class="lb">Email</label><input class="in" id="um-email" value="${esc(x.email)}"></div>
+   <div><label class="lb">Role</label><select class="in" id="um-role">${roles.map(r=>`<option value="${r}" ${x.role===r?"selected":""}>${ROLES[r]}</option>`).join("")}</select></div>
+   <div><label class="lb">Company</label><select class="in" id="um-co" ${adm?"":"disabled"}><option value="">— None —</option>${COMPANIES.map(c=>`<option value="${c.id}" ${x.companyId===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+   <div><label class="lb">${id?"Reset password":"Password"}</label><input class="in" id="um-pass" type="text" placeholder="${id?"Leave empty to keep":"At least 6 characters"}"></div>
+   <div><label class="lb">Status</label><select class="in" id="um-act"><option value="1" ${x.active?"selected":""}>Active</option><option value="0" ${x.active?"":"selected"}>Suspended</option></select></div></div>
+   <div class="err" id="um-err"></div>`,
+   [{label:"Cancel",cls:"ghost"},{label:id?"Save":"Create user",keep:true,fn:()=>{const e=m=>{$("um-err").textContent=m;return false;};
+     const name=$("um-name").value.trim(),ph=$("um-phone").value.replace(/[\s-]/g,""),em=$("um-email").value.trim().toLowerCase(),role=$("um-role").value,co=$("um-co").value||null,p=$("um-pass").value;
+     if(name.length<3)return e("Enter a full name.");if(!/^(?:\+94|0)\d{9}$/.test(ph))return e("Enter a valid phone number.");if(!/^\S+@\S+\.\S+$/.test(em))return e("Enter a valid email.");
+     if(USERS.some(u=>u.id!==id&&(u.email.toLowerCase()===em||u.phone===ph)))return e("Another account uses that email or phone.");
+     if(STAFF.includes(role)&&!co)return e("Staff must belong to a company.");if(!id&&p.length<6)return e("Set a password of at least 6 characters.");if(p&&p.length<6)return e("Use at least 6 characters for the password.");
+     if(id===me().id&&(role!=="admin"||$("um-act").value==="0"))return e("You can't remove your own admin access.");
+     const t=id?x:{id:"u"+Date.now().toString(36),created:new Date().toISOString()};Object.assign(t,{name,phone:ph,email:em,role,companyId:role==="passenger"||role==="admin"?null:co,active:$("um-act").value==="1"});
+     if(p)t.pass=pw(p);if(!id)USERS.push(t);
+     if(!t.active||!STAFF.includes(role))FLEET.forEach(b=>{["driverId","conductorId","ownerId"].forEach(f=>{if(b[f]===t.id&&(!t.active||role!=={driverId:"driver",conductorId:"conductor",ownerId:"owner"}[f]))b[f]=null;});});
+     log(`${id?"User updated":"User created"}: ${name} (${ROLES[role]})`);saveAll();toast(id?"User saved":"User created");me().role==="admin"?renderAdmin():renderStaff();renderNav();}}]);}
+
+/* admin tabs */
+function aBookings(){const q=(S.bq||"").toLowerCase(),list=BOOKINGS.filter(b=>!q||(b.pnr+" "+b.busNo+" "+b.from+" "+b.to+" "+b.pax.map(p=>p.name).join(" ")+" "+b.contact.phone).toLowerCase().includes(q));
+  $("abody").innerHTML=`<div class="card"><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input class="in" style="max-width:320px" placeholder="Search by booking ref, name, phone, bus…" value="${esc(S.bq||"")}" oninput="S.bq=this.value;clearTimeout(S.bqT);S.bqT=setTimeout(()=>{aBookings();const i=document.querySelector('#abody input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><span class="sm muted" style="margin-right:auto">${list.length} bookings</span><button class="btn s ghost" onclick="cancelDepModal()">Cancel a departure</button></div>${bookingsTable(list,{act:true})}</div>`;}
+function aUsers(){const f=S.uf||"all",q=(S.uq||"").toLowerCase(),list=USERS.filter(u=>(f==="all"||u.role===f)&&(!q||(u.name+" "+u.email+" "+u.phone).toLowerCase().includes(q)));
+  $("abody").innerHTML=`<div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+   ${["all",...Object.keys(ROLES)].map(r=>`<button class="chip ${f===r?"on":""}" onclick="S.uf='${r}';aUsers()">${r==="all"?"All":ROLES[r]} <span class="muted">${r==="all"?USERS.length:USERS.filter(u=>u.role===r).length}</span></button>`).join("")}
+   <input class="in" style="max-width:220px;height:32px;margin-left:auto" placeholder="Search…" value="${esc(S.uq||"")}" oninput="S.uq=this.value;clearTimeout(S.uqT);S.uqT=setTimeout(()=>{aUsers();const i=document.querySelector('#abody input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
+   <button class="btn s" onclick="userModal(null)">${ic("plus",14)}Add user</button></div>${usersTable(list.slice(0,200),{})}</div>`;}
+function aFleet(){const fc=S.fc||"all",list=FLEET.filter(b=>fc==="all"||b.companyId===fc);
+  $("abody").innerHTML=`<div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div class="sec" style="margin-right:auto">Companies</div>
+    <input class="in" id="nc-name" placeholder="New company name" style="max-width:260px;height:32px"><select class="in" id="nc-type" style="max-width:120px;height:32px"><option>Private</option><option>SLTB</option></select><button class="btn s" onclick="addCompany()">Add</button></div>
+    <div class="quick" style="margin:0"><button class="chip ${fc==="all"?"on":""}" onclick="S.fc='all';aFleet()">All companies · ${FLEET.length} buses</button>${COMPANIES.map(c=>`<button class="chip ${fc===c.id?"on":""}" onclick="S.fc='${c.id}';aFleet()">${esc(c.name)} · ${FLEET.filter(b=>b.companyId===c.id).length}</button>`).join("")}</div></div>
+   <div class="card"><div style="display:flex;align-items:center;margin-bottom:10px"><div class="sec" style="margin-right:auto">Buses (${list.length})</div><button class="btn s" onclick="busModal()">${ic("plus",14)}Add bus</button></div>${fleetTable(list,{edit:true,owner:true,company:true,active:true})}</div>`;}
+function addCompany(){const n=$("nc-name").value.trim();if(n.length<3)return toast("Enter a company name");COMPANIES.push({id:"c"+Date.now().toString(36),name:n,type:$("nc-type").value});log("Company added: "+n);saveAll();aFleet();toast("Company added");}
+function aNotify(){const roles=Object.keys(ROLES);
+  $("abody").innerHTML=`<div class="card" style="margin-bottom:14px"><div class="sec">Who gets told, and how</div><div class="sm muted" style="margin-bottom:12px">Choose the channels for each event and role. Changes apply to the next message.</div>
+   <div class="rt-scroll"><table class="t nm"><thead><tr><th>Event</th>${roles.map(r=>`<th>${ROLES[r]}</th>`).join("")}</tr></thead><tbody>
+   ${Object.keys(EVENTS).map(ev=>`<tr><td><b>${EVENTS[ev]}</b></td>${roles.map(r=>`<td>${Object.keys(CHANNELS).map(ch=>`<label class="ck"><input type="checkbox" ${(NSET[ev][r]||[]).includes(ch)?"checked":""} onchange="setNS('${ev}','${r}','${ch}',this.checked)">${CHANNELS[ch]}</label>`).join("")}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+   <div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div class="sec" style="margin-right:auto">SMS &amp; email log</div><span class="sm muted">${OUTBOX.length} messages</span><button class="btn s ghost" onclick="OUTBOX=[];saveAll();aNotify()">Clear</button></div>
+   <div class="note" style="margin-bottom:10px">Messages show <b>Simulated</b> until you connect the relay in Integrations. After that they go out through Notify.lk (SMS) and Resend (email), and this log shows whether each one was delivered.</div>
+   ${OUTBOX.length?`<div class="rt-scroll"><table class="t"><thead><tr><th>Time</th><th>Channel</th><th>To</th><th>Message</th><th>Status</th></tr></thead><tbody>${OUTBOX.slice(0,150).map(o=>`<tr><td class="sm" style="white-space:nowrap">${new Date(o.t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td><span class="tag">${o.ch}</span></td>
+    <td class="sm">${esc(o.name)}<div class="muted">${ROLES[o.role]||""} · ${esc(o.to)}</div></td><td class="sm" style="max-width:460px;white-space:pre-line">${esc(o.body)}</td><td style="white-space:nowrap">${o.status==="delivered"?`<span class="status">Delivered</span>`:o.status==="queued"?`<span class="status past">Sending</span>`:o.status==="sent"?`<span class="status past">Simulated</span>`:`<span class="status x">Failed</span>`}${o.info&&o.status!=="delivered"?`<div class="sm muted">${esc(o.info)}</div>`:""}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty sm">No messages yet. Make a booking to see them appear here.</div>`}</div>`;}
+function setNS(ev,r,ch,on){const a=NSET[ev][r]||(NSET[ev][r]=[]);on?(a.includes(ch)||a.push(ch)):NSET[ev][r]=a.filter(x=>x!==ch);log(`Notification setting: ${EVENTS[ev]} → ${ROLES[r]} ${CHANNELS[ch]} ${on?"on":"off"}`);saveAll();}
+
+/* =====================================================================
+   5. TRIP GENERATION
+   ===================================================================== */
+function findTrips(from,to,date){const out=[];
+  ROUTES.filter(r=>r.active).forEach(r=>{const ia=r.stops.findIndex(s=>s[0]===from),ib=r.stops.findIndex(s=>s[0]===to);if(ia<0||ib<0||ia===ib)return;
+    const dir=ib>ia?1:-1,tot=routeKm(r),kmA=dir>0?r.stops[ia][1]:tot-r.stops[ia][1],kmB=dir>0?r.stops[ib][1]:tot-r.stops[ib][1];
+    routeDepartures(r,date,dir).filter(d=>!d.cancelled).forEach(d=>{const dep=Math.round(d.t0+kmA/d.speed*60),arr=Math.round(d.t0+kmB/d.speed*60);
+      out.push({...d,dep,arr,dur:arr-dep,ia,ib,km:Math.abs(kmB-kmA),fare:segFare(r,d.cls,ia,ib),src:fullFare(r,d.cls).src,op:{name:d.co?d.co.name:"—"},busNo:d.bus.reg});});});
+  const now=new Date();return out.filter(t=>date!==iso(now)||t.dep>now.getHours()*60+now.getMinutes()+15);}
+
+/* =====================================================================
+   6. MAP
+   ===================================================================== */
+const OUTLINE=[[9.83,80.23],[9.78,80.42],[9.45,80.62],[9.27,80.82],[8.95,81.0],[8.58,81.25],[8.2,81.42],[7.95,81.55],[7.72,81.70],[7.4,81.85],[7.1,81.88],[6.85,81.84],[6.55,81.73],[6.3,81.47],[6.13,81.17],[6.02,80.82],[5.92,80.59],[5.95,80.45],[6.03,80.2],[6.25,80.05],[6.42,79.99],[6.6,79.95],[6.93,79.84],[7.21,79.82],[7.58,79.79],[7.95,79.8],[8.25,79.74],[8.55,79.9],[8.98,79.91],[9.1,80.08],[9.3,80.12],[9.48,79.98],[9.68,79.9],[9.82,80.05]];
+const LEFTLAB=["Nuwara Eliya","Puttalam","Negombo","Galle","Colombo (Pettah)","Batticaloa","Ratnapura","Peradeniya"];
+const MX=79.3,MY=9.95,MK=92;
+const P=([la,lo])=>[(lo-MX)*MK,(MY-la)*MK];
+function drawMap(hl){
+  const W=(82.0-MX)*MK, H=(MY-5.82)*MK;
+  const land=OUTLINE.map(P).map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ")+"Z";
+  let routes="";
+  ROUTES.filter(r=>r.active).forEach(r=>{
+    const pts=r.stops.map(s=>STOPS[s[0]]).filter(Boolean).map(P);
+    if(pts.length<2)return;
+    const on=hl&&hl.routeId===r.id;
+    routes+=`<polyline class="rt ${on?"hl":""} ${r.cls.includes("X")?"ex":""}" points="${pts.map(p=>p.join(",")).join(" ")}" data-r="${r.id}"/>`;
+  });
+  // selected-route stops
+  let stopDots="";
+  if(hl){const r=ROUTES.find(x=>x.id===hl.routeId);if(r){r.stops.forEach((s,i)=>{const c=STOPS[s[0]];if(!c)return;const [x,y]=P(c);stopDots+=`<circle class="city stop" cx="${x}" cy="${y}" r="3"/>`;});}}
+  const shown=new Set(MAJOR);
+  ROUTES.forEach(r=>{shown.add(r.stops[0][0]);shown.add(r.stops[r.stops.length-1][0]);});
+  let cities="";
+  Object.keys(STOPS).forEach(n=>{
+    const [x,y]=P(STOPS[n]); const maj=shown.has(n);
+    const cls=n===S.from?"from":n===S.to?"to":"";
+    cities+=`<circle class="city ${cls}" cx="${x}" cy="${y}" r="${maj?4:2.6}" data-c="${esc(n)}"/>`;
+    const lab=MAJOR.includes(n)||!DEFAULT_STOPS[n]||n===S.from||n===S.to;
+    if(lab){const L=LEFTLAB.includes(n);cities+=`<text x="${L?x-6:x+6}" y="${y+3}" text-anchor="${L?"end":"start"}" class="${MAJOR.slice(0,4).includes(n)?"big":""}">${esc(shortName(n))}</text>`;}
+  });
+  let pick="";
+  if(S.mapPick&&S.mapPick.pt){const [x,y]=P(S.mapPick.pt);pick=`<circle class="newpt" cx="${x}" cy="${y}" r="5"/>`;}
+  const bus=hl?`<g id="busmk"><circle r="8" fill="var(--brand)" opacity=".18"/><circle r="4" fill="var(--brand)" stroke="#fff" stroke-width="1.5"/></g>`:"";
+  return `<svg class="map" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" id="svgmap">
+    <path class="land" d="${land}"/>${routes}${stopDots}${cities}${pick}${bus}</svg>`;
+}
+function renderMap(hl){
+  $("mapwrap").innerHTML=drawMap(hl);
+  const svg=$("svgmap"), tip=$("maptip");
+  svg.querySelectorAll(".city[data-c]").forEach(c=>{
+    c.addEventListener("mouseenter",e=>{const n=c.dataset.c;const cnt=ROUTES.filter(r=>r.active&&r.stops.some(s=>s[0]===n)).length;tip.textContent=n+" · "+cnt+" route"+(cnt===1?"":"s");tip.style.opacity=1;});
+    c.addEventListener("mousemove",e=>{tip.style.left=e.clientX+12+"px";tip.style.top=e.clientY-28+"px";});
+    c.addEventListener("mouseleave",()=>tip.style.opacity=0);
+    c.addEventListener("click",e=>{e.stopPropagation();mapCityClick(c.dataset.c);});
+  });
+  svg.querySelectorAll(".rt").forEach(p=>{
+    p.style.pointerEvents="stroke";p.style.strokeWidth=p.classList.contains("hl")?"":"2";
+    p.addEventListener("mouseenter",()=>{const r=ROUTES.find(x=>x.id===p.dataset.r);tip.textContent="Route "+r.no+" · "+r.name;tip.style.opacity=1;});
+    p.addEventListener("mousemove",e=>{tip.style.left=e.clientX+12+"px";tip.style.top=e.clientY-28+"px";});
+    p.addEventListener("mouseleave",()=>tip.style.opacity=0);
+  });
+  svg.addEventListener("click",e=>{
+    if(!S.mapPick)return;
+    const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    S.mapPick.pt=[+(MY-p.y/MK).toFixed(4),+(p.x/MK+MX).toFixed(4)];S.mapPick.cb(S.mapPick.pt);
+  });
+  if(hl)animateBus(hl);
+}
+function animateBus(hl){
+  cancelAnimationFrame(animateBus.raf);
+  const r=ROUTES.find(x=>x.id===hl.routeId);if(!r)return;
+  let pts=r.stops.slice(Math.min(hl.ia,hl.ib),Math.max(hl.ia,hl.ib)+1).map(s=>STOPS[s[0]]).filter(Boolean).map(P);
+  if(hl.ib<hl.ia)pts.reverse();
+  if(pts.length<2)return;
+  const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);tot+=d;}
+  const t0=performance.now();
+  const step=now=>{const el=$("busmk");if(!el)return;let d=((now-t0)/4000%1)*tot,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++;}
+    const f=seg[i]?Math.min(1,d/seg[i]):0,x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;
+    el.setAttribute("transform",`translate(${x},${y})`);animateBus.raf=requestAnimationFrame(step);};
+  animateBus.raf=requestAnimationFrame(step);
+}
+function mapCityClick(n){
+  if(S.mapPick){S.mapPick.cityCb&&S.mapPick.cityCb(n);return;}
+  if(!$("v-book").classList.contains("hidden")){
+    if(!$("from").value||($("from").value&&$("to").value)){$("from").value=n;$("to").value="";S.from=n;S.to="";$("maphint").textContent="Now select destination";toast("From: "+n);renderMap();}
+    else{$("to").value=n;S.to=n;$("maphint").textContent="Select a city";search();}
+  }
+}
+
+/* =====================================================================
+   7. SEARCH UI
+   ===================================================================== */
+function allStopNames(){return Object.keys(STOPS).filter(n=>ROUTES.some(r=>r.active&&r.stops.some(s=>s[0]===n))).sort();}
+function setupAC(inp,box){
+  let hi=-1;
+  const show=()=>{const q=inp.value.trim().toLowerCase();const list=allStopNames().filter(n=>!q||n.toLowerCase().includes(q)).slice(0,8);
+    hi=-1;box.innerHTML=list.map(n=>`<div data-n="${esc(n)}"><span>${esc(n)}</span><small>${ROUTES.filter(r=>r.active&&r.stops.some(s=>s[0]===n)).map(r=>r.no).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4).join(", ")}</small></div>`).join("")||`<div class="muted">No stop found</div>`;
+    box.classList.add("on");box.querySelectorAll("[data-n]").forEach(d=>d.onmousedown=e=>{e.preventDefault();inp.value=d.dataset.n;box.classList.remove("on");onPick();});};
+  const onPick=()=>{S.from=$("from").value;S.to=$("to").value;renderMap();if(inp.id==="from")$("to").focus();};
+  inp.addEventListener("focus",show);inp.addEventListener("input",show);
+  inp.addEventListener("blur",()=>setTimeout(()=>box.classList.remove("on"),120));
+  inp.addEventListener("keydown",e=>{const items=[...box.querySelectorAll("[data-n]")];if(!items.length)return;
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();hi=(hi+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;items.forEach((x,i)=>x.classList.toggle("hi",i===hi));}
+    else if(e.key==="Enter"&&hi>=0){e.preventDefault();inp.value=items[hi].dataset.n;box.classList.remove("on");onPick();}});
+}
+function normStop(v){v=(v||"").trim().toLowerCase();if(!v)return null;const names=allStopNames();return names.find(n=>n.toLowerCase()===v)||names.find(n=>shortName(n).toLowerCase()===v)||names.find(n=>n.toLowerCase().startsWith(v))||names.find(n=>n.toLowerCase().includes(v));}
+function initSearch(){
+  $("pax").innerHTML=[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join("");
+  const d=today();$("date").min=iso(d);const mx=new Date(d);mx.setDate(mx.getDate()+60);$("date").max=iso(mx);$("date").value=iso(d);
+  const last=store.get("last",{from:"Colombo (Pettah)",to:"Kandy"});$("from").value=last.from;$("to").value=last.to;S.from=last.from;S.to=last.to;
+  setupAC($("from"),$("sg-from"));setupAC($("to"),$("sg-to"));
+  $("sform").onsubmit=e=>{e.preventDefault();search();};
+  $("date").onchange=()=>{renderDates();if(S.trips.length)search();};
+  $("pax").onchange=()=>{if(S.trips.length)renderResults();};
+  renderQuick();renderDates();
+}
+function renderQuick(){
+  const pops=[["Colombo (Pettah)","Kandy"],["Colombo (Pettah)","Galle"],["Makumbura (Kottawa)","Matara"],["Colombo (Pettah)","Jaffna"],["Peradeniya","Colombo (Pettah)"],["Colombo (Pettah)","Badulla"],["Colombo (Pettah)","Trincomalee"]];
+  $("quick").innerHTML=`<span class="sm muted">Popular:</span>`+pops.map(([a,b])=>`<button class="chip" onclick="quick('${a}','${b}')">${shortName(a)} → ${shortName(b)}</button>`).join("");
+}
+function renderDates(){
+  const sel=$("date").value,d=today(),out=[];
+  const from=normStop($("from").value),to=normStop($("to").value);
+  for(let k=0;k<14;k++){const x=new Date(d);x.setDate(d.getDate()+k);const s=iso(x);
+    // availability indicator: weekend/poya busier
+    const busy=Math.min(95,30+(hash((from||"")+(to||"")+s)%45)+([0,5,6].includes(x.getDay())?18:0));
+    out.push(`<button class="${s===sel?"on":""}" onclick="pickDate('${s}')" title="${100-busy}% seats free on average">${k===0?"Today":k===1?"Tomorrow":x.toLocaleDateString("en-GB",{weekday:"short"})}<b>${x.getDate()} ${x.toLocaleDateString("en-GB",{month:"short"})}</b><div class="bar"><i style="width:${busy}%"></i></div></button>`);}
+  $("dates").innerHTML=out.join("");
+}
+function pickDate(s){$("date").value=s;renderDates();search();}
+function quick(a,b){$("from").value=a;$("to").value=b;search();}
+function swap(){const a=$("from").value;$("from").value=$("to").value;$("to").value=a;S.from=$("from").value;S.to=$("to").value;if(S.trips.length)search();else renderMap();}
+function search(){
+  const from=normStop($("from").value),to=normStop($("to").value),date=$("date").value;
+  if(!from||!to)return toast("Pick From and To from the list or the map");
+  if(from===to)return toast("From and To can't be the same");
+  $("from").value=from;$("to").value=to;S.from=from;S.to=to;store.set("last",{from,to});
+  $("intro").classList.add("hidden");$("res").classList.remove("hidden");
+  $("rlist").innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  renderDates();
+  setTimeout(()=>{
+    S.trips=findTrips(from,to,date);S.f={cls:new Set(),time:new Set(),max:null};
+    renderResults();
+    const first=S.trips[0];
+    if(first){renderMap({routeId:first.route.id,ia:first.ia,ib:first.ib});showRouteInfo(first);}else{renderMap();$("routeinfo").classList.add("hidden");}
+  },350);
+}
+function tb(m){return m<600?"m":m<960?"d":m<1200?"e":"n";}
+function renderResults(){
+  const pax=+$("pax").value,f=S.f;
+  const fares=S.trips.map(t=>t.fare),fmax=Math.max(...fares,0),fmin=Math.min(...fares,fmax);
+  if(f.max==null)f.max=fmax;
+  const clsAvail=[...new Set(S.trips.map(t=>t.cls))];
+  $("fbar").innerHTML=clsAvail.map(c=>`<button class="chip ${f.cls.has(c)?"on":""}" onclick="tg('cls','${c}')">${RULES.classes[c].name}</button>`).join("")+
+    `<span class="sep"></span>`+[["m","Before 10:00"],["d","10:00–16:00"],["e","16:00–20:00"],["n","After 20:00"]].map(([v,l])=>`<button class="chip ${f.time.has(v)?"on":""}" onclick="tg('time','${v}')">${l}</button>`).join("")+
+    (fmax>fmin?`<span class="range">Up to <input type="range" min="${fmin}" max="${fmax}" step="10" value="${f.max}" oninput="S.f.max=+this.value;this.nextElementSibling.textContent=LKR(this.value);renderList()"><span>${LKR(f.max)}</span></span>`:"");
+  $("sort").innerHTML=[["dep","Earliest"],["fare","Cheapest"],["dur","Fastest"],["rating","Top rated"]].map(([k,l])=>`<button class="chip ${S.sort===k?"on":""}" onclick="S.sort='${k}';renderResults()">${l}</button>`).join("");
+  renderList();
+}
+function tg(g,v){S.f[g].has(v)?S.f[g].delete(v):S.f[g].add(v);renderResults();}
+function renderList(){
+  const pax=+$("pax").value,f=S.f;
+  let list=S.trips.filter(t=>(!f.cls.size||f.cls.has(t.cls))&&(!f.time.size||f.time.has(tb(t.dep)))&&t.fare<=f.max);
+  const so={dep:(a,b)=>a.dep-b.dep,fare:(a,b)=>a.fare-b.fare||a.dep-b.dep,dur:(a,b)=>a.dur-b.dur,rating:(a,b)=>b.rating-a.rating};
+  list.sort(so[S.sort]);
+  const routesN=new Set(S.trips.map(t=>t.route.no)).size;
+  $("rttl").textContent=S.trips.length?`${list.length} buses · ${routesN} route${routesN>1?"s":""} · ${shortName(S.from)} → ${shortName(S.to)}`:"";
+  if(!S.trips.length){
+    const fromR=ROUTES.filter(r=>r.active&&r.stops.some(s=>s[0]===S.from)).map(r=>r.no);
+    $("rlist").innerHTML=`<div class="card empty">No direct route between <b>${esc(S.from)}</b> and <b>${esc(S.to)}</b>${$("date").value===iso(new Date())?" for the rest of today":""}.<br><span class="sm">Routes from ${esc(shortName(S.from))}: ${fromR.join(", ")||"none"}. Operators can add a new route in Admin.</span></div>`;return;}
+  if(!list.length){$("rlist").innerHTML=`<div class="card empty">No buses match these filters. <a href="#" onclick="S.f={cls:new Set(),time:new Set(),max:null};renderResults();return false">Clear filters</a></div>`;return;}
+  const cheap=Math.min(...list.map(t=>t.fare)),fast=Math.min(...list.map(t=>t.dur));
+  $("rlist").innerHTML=list.slice(0,60).map((t,i)=>{
+    const left=t.ci.seats-t.booked.size,full=left<pax,occ=Math.round(t.booked.size/t.ci.seats*100);
+    return `<div class="card trip" style="animation-delay:${Math.min(i,10)*30}ms" data-id="${t.id}" onmouseenter="hoverTrip('${t.id}')" onclick="openTrip('${t.id}')">
+      <div class="op"><div class="ic">${t.route.no}</div>
+        <div><b>${t.op.name}</b><small>${t.route.name} · ${t.busNo}</small>
+        <div class="tags"><span class="tag ${t.cls.toLowerCase()}">${t.ci.name}</span>${t.ci.amen.slice(0,2).map(a=>`<span class="tag">${a}</span>`).join("")}${t.fare===cheap?`<span class="tag"><span class="d dp"></span>Lowest fare</span>`:""}${t.dur===fast?`<span class="tag"><span class="d da"></span>Fastest</span>`:""}${t.live?`<span class="tag">${ic("live",12)}GPS</span>`:""}</div></div></div>
+      <div class="tm"><div><div class="t">${fmtT(t.dep)}</div><div class="c">${esc(shortName(S.from))}</div></div>
+        <div class="ln"><span>${fmtDur(t.dur)} · ${t.km} km</span></div>
+        <div style="text-align:right"><div class="t">${fmtT(t.arr)}${t.arr>=1440?"<sup style='font-size:11px'>+1</sup>":""}</div><div class="c">${esc(shortName(S.to))}</div></div></div>
+      <div class="pr"><div><div class="p">${LKR(t.fare)}</div><div style="margin-top:2px">${srcTag(t.src)}</div>
+        <div class="left ${left<8?"low":""}" style="margin-top:4px">${left} seats left · ${ic("star",11)} ${t.rating}</div><div class="occ"><i style="width:${occ}%"></i></div></div>
+        <button class="btn s" style="margin-top:8px" ${full?"disabled":""} onclick="event.stopPropagation();openTrip('${t.id}')">${full?"Full":"Select seats"}</button></div>
+    </div>`;}).join("");
+}
+function hoverTrip(id){const t=S.trips.find(x=>x.id===id);if(!t)return;document.querySelectorAll(".trip").forEach(e=>e.classList.toggle("act",e.dataset.id===id));
+  if(hoverTrip.last!==t.route.id+t.ia+t.ib){hoverTrip.last=t.route.id+t.ia+t.ib;renderMap({routeId:t.route.id,ia:t.ia,ib:t.ib});}showRouteInfo(t);}
+function showRouteInfo(t){
+  const r=t.route,lo=Math.min(t.ia,t.ib),hi=Math.max(t.ia,t.ib);
+  let st=r.stops.map((s,i)=>({n:s[0],km:s[1],i}));if(t.dir<0)st.reverse();
+  const kmFrom=r.stops[t.ia][1];
+  $("mapttl").textContent="Route "+r.no+" · "+r.name;
+  $("routeinfo").classList.remove("hidden");
+  $("routeinfo").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b>${t.ci.name} · dep ${fmtT(t.dep)}</b><span class="tag">${routeKm(r)} km route</span></div>
+    <ul class="stops">${st.map(s=>{const on=s.i>=lo&&s.i<=hi;const eta=on?fmtT(t.dep+Math.round(Math.abs(s.km-kmFrom)/(t.km||1)*t.dur)):"";return `<li class="${on?"on":"off"}"><span>${esc(s.n)}</span><span>${eta}</span></li>`;}).join("")}</ul>`;
+}
+
+/* =====================================================================
+   8. BOOKING SHEET
+   ===================================================================== */
+function openTrip(id){
+  S.trip=S.trips.find(t=>t.id===id);S.step=1;S.sel=[];S.pax=[];S.hold=null;clearInterval(S.timer);
+  $("sheet").classList.add("on");$("sheetbg").classList.add("on");renderBooking();
+}
+function closeSheet(){$("sheet").classList.remove("on");$("sheetbg").classList.remove("on");clearInterval(S.timer);S.hold=null;}
+function layout(t){const [l,r]=t.ci.layout.split("x").map(Number),per=l+r,tot=t.ci.seats,lastN=per+1;const rows=[];let n=1;
+  const full=Math.floor((tot-lastN)/per);for(let i=0;i<full;i++){const row=[];for(let k=0;k<l;k++)row.push(n++);row.push(null);for(let k=0;k<r;k++)row.push(n++);rows.push(row);}
+  const back=[];while(n<=tot)back.push(n++);rows.push(back);return {rows,ladies:new Set([1,2,3,4]),l,r};}
+function renderBooking(){
+  const t=S.trip;
+  $("sh-title").innerHTML=`<b>${shortName(S.from)} → ${shortName(S.to)}</b> <span class="tag ${t.cls.toLowerCase()}">${t.ci.name}</span><div class="sm muted">${niceDate(t.date)} · ${fmtT(t.dep)} – ${fmtT(t.arr)} · Route ${t.route.no} · ${t.op.name} · ${t.busNo}</div>`;
+  $("steps").innerHTML=["Seats","Passengers","Payment"].map((s,i)=>`<div class="${i+1===S.step?"on":i+1<S.step?"done":""}"><i>${i+1<S.step?"✓":i+1}</i>${s}</div>`).join("");
+  [renderSeats,renderPax,renderPay][S.step-1]();renderSum();
+}
+function renderSeats(){
+  const t=S.trip,{rows,ladies}=layout(t),want=+$("pax").value;
+  $("bk-main").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Choose ${want} seat${want>1?"s":""}</h3>
+    <div style="display:flex;gap:6px;align-items:center"><button class="chip" onclick="autoPick()">${ic("wand",14)}Auto-select</button>
+    <select class="in" style="height:34px;width:70px" onchange="$('pax').value=this.value;S.sel=S.sel.slice(0,+this.value);renderBooking()">${[1,2,3,4,5,6].map(n=>`<option ${n===want?"selected":""}>${n}</option>`).join("")}</select></div></div>
+    <div style="text-align:center;margin-top:12px"><div class="bus"><div class="front"><span>Entrance</span><span>Driver</span></div>
+    ${rows.map((row,ri)=>`<div class="row">${row.map(s=>s===null?`<div class="aisle"></div>`:`<button class="seat ${ladies.has(s)?"l":""} ${S.sel.includes(s)?"sel":""}" ${t.booked.has(s)?"disabled":""} onclick="toggleSeat(${s})" title="Seat ${s}${ladies.has(s)?" · Ladies":""}${isWindow(t,s)?" · Window":""}">${s}</button>`).join("")}</div>`).join("")}
+    </div></div>
+    <div class="legend"><span><i></i>Available</span><span><i class="s"></i>Selected</span><span><i class="b"></i>Booked</span><span><i class="l"></i>Ladies</span></div>
+    <div class="note">You board at <b>${esc(S.from)}</b> (${fmtT(t.dep)}) and get off at <b>${esc(S.to)}</b> (${fmtT(t.arr)}). That's ${t.km} km, priced at the segment fare.</div>`;
+}
+function isWindow(t,s){const {rows}=layout(t);for(const row of rows){const i=row.indexOf(s);if(i>=0)return i===0||i===row.length-1;}return false;}
+function toggleSeat(s){const want=+$("pax").value;if(S.sel.includes(s))S.sel=S.sel.filter(x=>x!==s);else{if(S.sel.length>=want)S.sel.shift();S.sel.push(s);}if(S.sel.length&&!S.hold)startHold();renderBooking();}
+function autoPick(){const t=S.trip,want=+$("pax").value,{rows}=layout(t);
+  for(const row of rows.slice(1,-1)){const groups=[];let cur=[];row.forEach(s=>{if(s===null){groups.push(cur);cur=[];}else cur.push(s);});groups.push(cur);
+    for(const g of groups){for(let i=0;i+want<=g.length;i++){const w=g.slice(i,i+want);if(w.every(s=>!t.booked.has(s))){S.sel=w;if(!S.hold)startHold();renderBooking();toast("Seats "+w.join(", ")+" together");return;}}}}
+  S.sel=rows.flat().filter(s=>s&&!t.booked.has(s)).slice(0,want);if(!S.hold)startHold();renderBooking();toast("Couldn't seat you together. Picked the nearest free seats.");}
+function startHold(){S.hold=Date.now()+600000;clearInterval(S.timer);S.timer=setInterval(()=>{const left=S.hold-Date.now(),el=$("holdt");
+  if(left<=0){clearInterval(S.timer);S.hold=null;S.sel=[];S.step=1;renderBooking();modal("Seat hold expired","<p>Your seats were released after 10 minutes. Please pick again.</p>",[{label:"OK"}]);return;}
+  if(el)el.textContent=Math.floor(left/60000)+":"+pad(Math.floor(left/1000)%60);},1000);}
+function calc(){const t=S.trip,n=S.sel.length,base=t.fare*n,res=RULES.reservationFee*n,svc=Math.round(base*RULES.serviceFeePct/100);return {n,base,res,svc,total:base+res+svc};}
+function renderSum(){const t=S.trip,f=calc();
+  $("bk-sum").innerHTML=`<div class="sec">Price details</div>
+    <div class="kv" style="margin-top:6px"><span>Seats</span><b>${S.sel.length?S.sel.slice().sort((a,b)=>a-b).join(", "):"—"}</b></div>
+    <div class="kv"><span>Fare ${f.n} × ${LKR(t.fare)}</span><span>${LKR(f.base)}</span></div>
+    <div class="kv"><span>Reservation fee</span><span>${LKR(f.res)}</span></div>
+    <div class="kv"><span>Service fee (${RULES.serviceFeePct}%)</span><span>${LKR(f.svc)}</span></div>
+    <div class="kv" style="border:0"><span class="tot">Total</span><span class="tot">${LKR(f.total)}</span></div>
+    <div style="margin:4px 0">${srcTag(t.src)}</div>
+    ${S.hold?`<div class="hold"><span>${ic("clock",14)} Seats held for</span><span id="holdt">10:00</span></div>`:""}
+    <div class="err" id="err"></div>
+    <div style="display:flex;gap:8px">${S.step>1?`<button class="btn ghost" onclick="S.step--;renderBooking()">Back</button>`:""}
+    <button class="btn ${S.step===3?"warn":""}" style="flex:1" onclick="next()">${S.step===1?"Continue":S.step===2?"Continue to pay":"Pay "+LKR(f.total)}</button></div>
+    <div class="note" style="margin-top:12px">Free cancellation up to ${RULES.cancelHours??6} hours before departure, seat by seat. The reservation fee isn't refunded. If the operator cancels the bus, you get everything back.</div>`;}
+function renderPax(){const seats=S.sel.slice().sort((a,b)=>a-b),{ladies}=layout(S.trip),saved=store.get("contact",{});
+  seats.forEach((s,i)=>{if(!S.pax[i])S.pax[i]={seat:s,name:"",age:"",gender:ladies.has(s)?"Female":""};S.pax[i].seat=s;});S.pax=S.pax.slice(0,seats.length);
+  const cu=me();if(!S.contact.phone)S.contact=cu?{phone:cu.phone,email:cu.email}:{...saved};if(cu&&S.pax[0]&&!S.pax[0].name&&cu.role==="passenger")S.pax[0].name=cu.name;
+  $("bk-main").innerHTML=`<h3 style="margin:0 0 12px">Passengers</h3>
+    ${S.pax.map((p,i)=>`<div class="pax"><div class="sn">Seat ${p.seat}</div><input class="in" placeholder="Full name" value="${esc(p.name)}" oninput="S.pax[${i}].name=this.value">
+      <input class="in" placeholder="Age" type="number" min="1" max="110" value="${esc(p.age)}" oninput="S.pax[${i}].age=this.value">
+      <select class="in" onchange="S.pax[${i}].gender=this.value"><option value="">Gender</option>${["Male","Female","Other"].map(g=>`<option ${p.gender===g?"selected":""}>${g}</option>`).join("")}</select></div>`).join("")}
+    <h3 style="margin:16px 0 8px;font-size:15px">Contact</h3>
+    <div class="g2"><input class="in" placeholder="Mobile 07XXXXXXXX" value="${esc(S.contact.phone||"")}" oninput="S.contact.phone=this.value"><input class="in" placeholder="Email (optional)" value="${esc(S.contact.email||"")}" oninput="S.contact.email=this.value"></div>
+    <label class="sm" style="display:flex;gap:8px;margin-top:10px;align-items:center"><input type="checkbox" id="remember" checked style="accent-color:var(--brand)"> Remember my contact details on this device</label>`;}
+function renderPay(){$("bk-main").innerHTML=`<h3 style="margin:0 0 4px">Payment</h3><div class="pay">
+  ${[["card","card","Card","Visa · Mastercard · Amex"],["wallet","phone","Mobile wallet","eZ Cash · mCash · Genie"],["bank","bank","Online banking","Sri Lankan banks"]].map(([v,i,l,s])=>`<label><input type="radio" name="pm" value="${v}" ${S.pay===v?"checked":""} onchange="S.pay=this.value"><span style="display:flex;gap:8px;align-items:center">${ic(i)}${l}</span><small>${s}</small></label>`).join("")}</div>
+  <div class="note">Demo only. No payment details are collected and nothing is charged. A real version would hand off to a payment gateway here.</div>
+  <h3 style="margin:16px 0 6px;font-size:15px">Review</h3>${S.pax.map(p=>`<div class="kv" style="display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0;font-size:14px"><span>Seat ${p.seat} · ${esc(p.name)}</span><span>${esc(p.age)} · ${p.gender}</span></div>`).join("")}
+  <div class="sm muted" style="margin-top:8px">${esc(S.contact.phone)} ${S.contact.email?" · "+esc(S.contact.email):""}</div>`;}
+function next(){const err=m=>{$("err").textContent=m;},want=+$("pax").value;
+  if(S.step===1){if(S.sel.length!==want)return err(`Select ${want} seat${want>1?"s":""} (${S.sel.length} selected)`);
+    if(!me()){$("sheet").classList.remove("on");$("sheetbg").classList.remove("on");return requireLogin(()=>{show("book");S.step=2;$("sheet").classList.add("on");$("sheetbg").classList.add("on");renderBooking();},"Sign in or create an account to finish booking. Your seats stay held.");}
+    S.step=2;return renderBooking();}
+  if(S.step===2){const lim=RULES.maxSeatsPerTrip??6,have=BOOKINGS.filter(b=>b.userId===me().id&&b.tripId===S.trip.id&&b.status==="Confirmed").reduce((a,b)=>a+b.seats.length,0);
+    if(have+S.sel.length>lim)return err(`One account can book at most ${lim} seats on a departure (you already have ${have}). This stops bulk buying for resale.`);
+    for(const p of S.pax){if(p.name.trim().length<2)return err(`Enter a name for seat ${p.seat}`);if(!(+p.age>0&&+p.age<111))return err(`Enter a valid age for seat ${p.seat}`);if(!p.gender)return err(`Choose a gender for seat ${p.seat}`);}
+    const ph=(S.contact.phone||"").replace(/[\s-]/g,"");if(!/^(?:\+94|0)7\d{8}$/.test(ph))return err("Enter a valid Sri Lankan mobile number (07XXXXXXXX)");
+    if(S.contact.email&&!/^\S+@\S+\.\S+$/.test(S.contact.email))return err("That email address doesn't look right");S.contact.phone=ph;if($("remember")?.checked)store.set("contact",S.contact);S.step=3;return renderBooking();}
+  const f=calc(),t=S.trip;modal("Confirm payment",`<p>Pay <b>${LKR(f.total)}</b> for ${f.n} seat${f.n>1?"s":""}: ${esc(shortName(S.from))} → ${esc(shortName(S.to))}, ${niceDate(t.date)} at ${fmtT(t.dep)}?</p>`,[{label:"Cancel",cls:"ghost"},{label:"Pay now",cls:"warn",fn:confirmBooking}]);}
+function confirmBooking(){const t=S.trip,f=calc();
+  const pnr="YT"+Date.now().toString(36).toUpperCase().slice(-6)+Math.floor(Math.random()*90+10);
+  const cu=me();BOOKINGS.unshift({pnr,userId:cu.id,busId:t.bus.id,tripStart:fmtT(t.t0),origin:t.origin,tripId:t.id,routeId:t.route.id,routeNo:t.route.no,routeName:t.route.name,from:S.from,to:S.to,date:t.date,dep:fmtT(t.dep),arr:fmtT(t.arr),dur:fmtDur(t.dur),km:t.km,
+    op:t.op.name,opCol:t.op.col,cls:t.ci.name,busNo:t.busNo,seats:S.sel.slice().sort((a,b)=>a-b),pax:S.pax.map(p=>({...p})),contact:{...S.contact},fare:f,unit:t.fare,pay:S.pay,status:"Confirmed",created:new Date().toISOString()});
+  S.sel.forEach(s=>t.booked.add(s));notify("booking",{b:BOOKINGS[0],bus:t.bus});closeSheet();renderList();showTicket(pnr,true);}
+
+/* =====================================================================
+   9. TICKET + TRIPS
+   ===================================================================== */
+function qrPayload(pnr){return `YATHRA|${pnr}|${hash(pnr+"|yathra-ticket").toString(36).slice(0,6)}`;}
+function parseQR(t){const m=/^YATHRA\|([A-Z0-9]+)\|([a-z0-9]+)$/.exec((t||"").trim());if(!m)return {err:"This QR code isn't a Yathra ticket."};if(qrPayload(m[1])!==m[0])return {err:"This ticket's QR code has been changed. Ask for the original e-ticket."};return {pnr:m[1]};}
+function qr(text){if(window.qrcode){try{const q=qrcode(0,"M");q.addData(qrPayload(text));q.make();const n=q.getModuleCount(),m=2,sz=n+m*2;let p="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c+m} ${r+m}h1v1h-1z`;
+    return `<svg width="140" height="140" viewBox="0 0 ${sz} ${sz}" shape-rendering="crispEdges" style="border-radius:6px;display:block;margin:0 auto"><rect width="${sz}" height="${sz}" fill="#fff"/><path d="${p}" fill="#0b1220"/></svg>`;}catch(e){}}
+  return qrFake(text);}
+function qrFake(text){const N=25,r=rng(hash(text)),c=130/N;let s="";const fd=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}"/>`;
+  const inF=(x,y)=>(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!inF(x,y)&&r()>.52)s+=`<rect x="${x*c}" y="${y*c}" width="${c+.2}" height="${c+.2}"/>`;
+  return `<svg width="130" height="130" viewBox="0 0 130 130" fill="#1c1b19" style="border-radius:8px"><rect width="130" height="130" fill="#fff"/>${s}${fd(0,0)}${fd(N-7,0)}${fd(0,N-7)}</svg>`;}
+const isPast=b=>new Date(b.date+"T"+b.dep)<new Date();
+const stTag=b=>b.status!=="Confirmed"?`<span class="status x">${b.status==="Cancelled by operator"?"Bus cancelled":b.status}</span>`:isPast(b)?`<span class="status past">Completed</span>`:`<span class="status">Confirmed</span>`;
+function showTicket(pnr,fresh){const b=BOOKINGS.find(x=>x.pnr===pnr);if(!b)return nav("trips");show("ticket");
+  $("v-ticket").innerHTML=`<div style="display:flex;gap:8px;margin:0 auto 14px;max-width:600px"><button class="chip" onclick="nav('trips')">← My trips</button><button class="chip" onclick="nav('book')">New booking</button></div>
+  ${fresh?`<div class="okbanner"><div class="c">${ic("check")}</div><div><b>Booking confirmed</b><div class="sm muted">Reference ${b.pnr}. Your e-ticket is below and saved under My trips.</div></div></div>`:""}
+  <div class="ticket"><div class="top"><div style="display:flex;justify-content:space-between;align-items:center"><span class="sm" style="opacity:.85">E-ticket · Route ${esc(b.routeNo)} · ${esc(b.op)}</span>${stTag(b)}</div>
+    <div class="route"><div><b>${esc(shortName(b.from))}</b><div style="color:var(--headtx);font-size:13px">${b.dep}</div></div><div class="sm" style="text-align:center;color:var(--headtx);text-transform:none;letter-spacing:0">${b.dur}<br>${b.km} km</div><div style="text-align:right"><b>${esc(shortName(b.to))}</b><div style="color:var(--headtx);font-size:13px">${b.arr}</div></div></div></div>
+  <div class="body"><div class="info"><div class="kv">Booking ref<b style="letter-spacing:1px">${b.pnr}</b></div><div class="kv">Date<b>${niceDate(b.date)}</b></div>
+    <div class="kv">Class<b>${esc(b.cls)}</b></div><div class="kv">Bus no.<b>${esc(b.busNo)}</b></div><div class="kv">Board at<b>${esc(b.from)}</b></div><div class="kv">Get off at<b>${esc(b.to)}</b></div>
+    <div class="kv" style="grid-column:1/-1">Passengers<b>${b.pax.map(p=>`Seat ${p.seat} — ${esc(p.name)} (${esc(p.age)}, ${p.gender[0]})`).join("<br>")}</b></div></div>
+    <div style="text-align:center">${qr(b.pnr)}<div class="sm muted">Show this to the conductor</div></div></div>
+  <div class="tear"></div><div class="foot"><span>Paid ${LKR(b.fare.total)} · ${({card:"Card",wallet:"Mobile wallet",bank:"Online banking"})[b.pay]}${b.refund?` · Refunded ${LKR(b.refund)}`:""}<br>Please be at the stop 15 minutes early. Overcharged or refused a ticket? Call the NTC hotline 1955.</span><button class="btn s ghost" onclick="copyT('${b.pnr}')">Copy</button></div></div>`;scrollTo(0,0);}
+function copyT(p){const b=BOOKINGS.find(x=>x.pnr===p);const s=`Yathra e-ticket ${b.pnr}\nRoute ${b.routeNo}: ${b.from} → ${b.to}\n${niceDate(b.date)} ${b.dep}\n${b.cls}, bus ${b.busNo}\nSeats ${b.seats.join(", ")}\nPaid ${LKR(b.fare.total)}`;
+  try{navigator.clipboard.writeText(s).then(()=>toast("Copied"),()=>toast("Couldn't copy"));}catch(e){toast("Couldn't copy");}}
+function bTab(el){document.querySelectorAll("[data-bt]").forEach(b=>b.classList.toggle("on",b===el));S.btab=el.dataset.bt;renderTrips();}
+function renderTrips(){const cu=me();if(!cu)return;const list=BOOKINGS.filter(b=>b.userId===cu.id).filter(b=>S.btab==="up"?b.status==="Confirmed"&&!isPast(b):b.status!=="Confirmed"||isPast(b));
+  $("blist").innerHTML=list.length?list.map(b=>{const hrs=(new Date(b.date+"T"+b.dep)-new Date())/36e5,can=b.status==="Confirmed"&&hrs>(RULES.cancelHours??6);
+    return `<div class="card item"><div class="op"><div class="ic">${esc(b.routeNo)}</div><div><b>${esc(shortName(b.from))} → ${esc(shortName(b.to))} ${stTag(b)}</b><small>${niceDate(b.date)} · ${b.dep} · ${esc(b.cls)} · Seats ${b.seats.join(", ")} · ${b.pnr}</small></div></div>
+    <div class="act"><button class="btn s ghost" onclick="showTicket('${b.pnr}')">Ticket</button>${can?`<button class="btn s red" onclick="cancelB('${b.pnr}')">Cancel</button>`:""}</div></div>`;}).join(""):`<div class="card empty">${S.btab==="up"?`No upcoming trips. <a href="#" onclick="nav('book');return false">Book a bus →</a>`:"Nothing here yet."}</div>`;}
+function refundFor(b,n){return Math.round((b.fare.base+b.fare.svc)/b.seats.length*n);}
+function cancelB(p,adm){const b=BOOKINGS.find(x=>x.pnr===p),perRes=Math.round(b.fare.res/b.seats.length);
+  modal("Cancel seats",`<p class="sm muted" style="margin-top:0">${esc(shortName(b.from))} → ${esc(shortName(b.to))}, ${niceDate(b.date)} at ${b.dep}. Choose which seats to cancel. Each seat's fare is refunded in full. The ${LKR(perRes)} reservation fee per seat isn't refunded.</p>
+   <div>${b.pax.map(px=>`<label class="ck" style="padding:7px 0;font-size:14px;border-bottom:1px solid var(--line)"><input type="checkbox" class="cx" value="${px.seat}" checked> Seat ${px.seat} · ${esc(px.name)}</label>`).join("")}</div><div class="note" id="cx-sum" style="margin-top:10px"></div>`,
+   [{label:"Keep booking",cls:"ghost"},{label:"Cancel selected",cls:"red",keep:true,fn:()=>{const sel=[...document.querySelectorAll(".cx:checked")].map(i=>+i.value);if(!sel.length){toast("Select at least one seat");return false;}doCancel(b,sel,adm);}}]);
+  const upd=()=>{const n=document.querySelectorAll(".cx:checked").length;$("cx-sum").textContent=`Refund ${LKR(refundFor(b,n))} for ${n} seat${n===1?"":"s"}, back to your payment method.`;};
+  document.querySelectorAll(".cx").forEach(i=>i.onchange=upd);upd();}
+function doCancel(b,sel,adm){const ref=refundFor(b,sel.length),all=sel.length===b.seats.length,cpax=b.pax.filter(x=>sel.includes(x.seat)),per=b.seats.length;
+  if(all){b.status="Cancelled";}else{const k=per-sel.length,f=b.fare,sc=v=>Math.round(v/per*k);b.seats=b.seats.filter(x=>!sel.includes(x));b.pax=b.pax.filter(x=>!sel.includes(x.seat));
+    b.fare={...f,n:k,base:sc(f.base),res:sc(f.res),svc:sc(f.svc)};b.fare.total=b.fare.base+b.fare.res+b.fare.svc;}
+  b.refund=(b.refund||0)+ref;(b.cancels||(b.cancels=[])).push({seats:sel,refund:ref,t:new Date().toISOString(),by:me().id});
+  notify("cancel",{b:{...b,seats:sel,pax:cpax,refund:ref,fare:{...b.fare,base:ref}},bus:FLEET.find(x=>x.id===b.busId),partial:!all});
+  adm?renderAdmin():renderTrips();toast(`${all?"Booking cancelled":sel.length+" seat"+(sel.length>1?"s":"")+" cancelled"} · ${LKR(ref)} refund. Crew notified.`);}
+function updateBadge(){}
+
+/* =====================================================================
+   10. ADMIN
+   ===================================================================== */
+$("atabs").addEventListener("click",e=>{const b=e.target.closest("[data-at]");if(!b)return;S.atab=b.dataset.at;document.querySelectorAll("[data-at]").forEach(x=>x.classList.toggle("on",x===b));renderAdmin();});
+function renderAdmin(){S.mapPick=null;const u=me();if(!u||u.role!=="admin")return;document.querySelectorAll("[data-at]").forEach(x=>x.classList.toggle("on",x.dataset.at===S.atab));({overview:aOverview,bookings:aBookings,users:aUsers,fleet:aFleet,notify:aNotify,integ:aInteg,routes:aRoutes,add:aAdd,rules:aRules,data:aData})[S.atab]();}
+function aOverview(){
+  const conf=BOOKINGS.filter(b=>b.status==="Confirmed"),rev=conf.reduce((s,b)=>s+b.fare.total,0),seats=conf.reduce((s,b)=>s+b.seats.length,0);
+  const act=ROUTES.filter(r=>r.active);
+  const daily=act.reduce((s,r)=>s+2*Math.floor((toMin(r.last)-toMin(r.first))/r.every+1),0);
+  const byRoute={};conf.forEach(b=>{byRoute[b.routeNo+" "+b.routeName]=(byRoute[b.routeNo+" "+b.routeName]||0)+b.fare.total;});
+  const fareRows=act.map(r=>({r,f:fullFare(r,r.cls[0]).v,c:r.cls[0]})).sort((a,b)=>b.f-a.f);const fmax=Math.max(...fareRows.map(x=>x.f));
+  const br=Object.entries(byRoute).sort((a,b)=>b[1]-a[1]),bmax=Math.max(1,...br.map(x=>x[1]));
+  $("abody").innerHTML=`<div class="kpis">
+    <div class="card kpi"><div class="l">Active routes</div><div class="v">${act.length}</div><div class="sm muted">${ROUTES.length-act.length} paused</div></div>
+    <div class="card kpi"><div class="l">Departures / day</div><div class="v">${daily.toLocaleString()}</div><div class="sm muted">both directions</div></div>
+    <div class="card kpi"><div class="l">Fleet &amp; users</div><div class="v">${FLEET.filter(b=>b.active).length} buses</div><div class="sm muted">${USERS.length} accounts · ${seats} seats sold</div></div>
+    <div class="card kpi"><div class="l">Revenue</div><div class="v">${LKR(rev)}</div><div class="sm muted">confirmed bookings</div></div></div>
+   <div class="g2">
+    <div class="card"><b>Full-route fare (cheapest class)</b><div class="sm muted" style="margin-bottom:8px">Tap a bar to edit that route</div>
+      ${fareRows.map(x=>`<div class="hbar" style="cursor:pointer" title="${esc(x.r.name)}: ${LKR(x.f)}" onclick="S.atab='routes';S.focusRoute='${x.r.id}';document.querySelector('[data-at=routes]').click()"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.r.no)} · ${esc(shortName(x.r.name.split(" – ")[1]||x.r.name))}</span><div class="b"><i style="width:${x.f/fmax*100}%"></i></div><span class="v">${LKR(x.f)}</span></div>`).join("")}</div>
+    <div class="card"><b>Revenue by route</b><div class="sm muted" style="margin-bottom:8px">From bookings made in this browser</div>
+      ${br.length?br.map(([k,v])=>`<div class="hbar" title="${esc(k)}: ${LKR(v)}"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(k)}</span><div class="b"><i style="width:${v/bmax*100}%"></i></div><span class="v">${LKR(v)}</span></div>`).join(""):`<div class="empty">No bookings yet</div>`}
+      <b style="display:block;margin-top:14px">Recent fare changes</b><div class="hist">${HISTORY.slice(0,6).map(h=>`<div><span class="muted sm">${new Date(h.t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span> · ${esc(h.m)}</div>`).join("")}</div></div>
+   </div>`;
+}
+function aRoutes(){
+  const q=(S.rq||"").toLowerCase();
+  const list=ROUTES.filter(r=>!q||(r.no+" "+r.name+" "+r.stops.map(s=>s[0]).join(" ")).toLowerCase().includes(q));
+  $("abody").innerHTML=`<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+    <input class="in" style="max-width:280px" placeholder="Search routes or stops…" value="${esc(S.rq||"")}" oninput="S.rq=this.value;clearTimeout(S.rqT);S.rqT=setTimeout(()=>{aRoutes();const i=document.querySelector('#abody input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},200)">
+    <span class="sm muted" style="margin-right:auto">Type a fare and press Enter to save it. Clear the box to go back to the rule-based fare.</span>
+    <button class="btn s" onclick="document.querySelector('[data-at=add]').click()">${ic("plus",14)}New route</button></div>
+    <div class="rt-scroll"><table class="t"><thead><tr><th>On</th><th>No.</th><th>Route</th><th>Km</th><th>Schedule</th>${Object.keys(RULES.classes).map(c=>`<th style="text-align:right">${RULES.classes[c].name}</th>`).join("")}<th></th></tr></thead><tbody>
+    ${list.map(r=>`<tr id="row-${r.id}" ${S.focusRoute===r.id?'style="outline:2px solid var(--brand);outline-offset:-2px"':""}>
+      <td><label class="switch"><input type="checkbox" ${r.active?"checked":""} onchange="toggleRoute('${r.id}',this.checked)"><span></span></label></td>
+      <td><b>${esc(r.no)}</b></td><td><b>${esc(r.name)}</b><div class="sm muted">${r.stops.length} stops</div></td><td>${routeKm(r)}</td>
+      <td class="sm" style="white-space:nowrap">${r.first}–${r.last}<br><span class="muted">every ${r.every} min</span></td>
+      ${Object.keys(RULES.classes).map(c=>{if(!r.cls.includes(c))return `<td style="text-align:right"><button class="chip" style="padding:3px 8px;font-size:11px" onclick="addCls('${r.id}','${c}')">Add</button></td>`;
+        const ff=fullFare(r,c),own=r.fares[c]&&r.fares[c].v!=null;
+        return `<td style="text-align:right;white-space:nowrap"><input class="fin" value="${own?ff.v:""}" placeholder="${ff.v}" data-r="${r.id}" data-c="${c}" onkeydown="if(event.key==='Enter')this.blur()" onchange="setFare(this)" oninput="this.classList.add('changed')">
+        <div style="margin-top:3px">${srcTag(ff.src)} <a href="#" class="sm" style="text-decoration:none" title="Remove this class from the route" style="color:var(--muted);font-size:11.5px;margin-left:4px" onclick="rmCls('${r.id}','${c}');return false">Remove</a></div></td>`;}).join("")}
+      <td style="white-space:nowrap"><button class="btn s ghost" onclick="editRoute('${r.id}')">Edit</button> <button class="btn s ghost" title="Delete route" style="color:var(--danger)" onclick="delRoute('${r.id}')">${ic("trash",14)}</button></td></tr>`).join("")}
+    </tbody></table></div></div>`;
+  if(S.focusRoute){const el=$("row-"+S.focusRoute);el&&el.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>{S.focusRoute=null;},1500);}
+}
+function setFare(inp){const r=ROUTES.find(x=>x.id===inp.dataset.r),c=inp.dataset.c,v=inp.value.trim(),old=fullFare(r,c).v;
+  if(v===""){delete r.fares[c];log(`Route ${r.no} ${r.name}: ${RULES.classes[c].name} fare reset to rule-based (${LKR(fullFare(r,c).v)})`);}
+  else{const n=Math.round(+v);if(!(n>=RULES.minFare)){toast("Fare must be at least "+LKR(RULES.minFare));inp.value="";return;}r.fares[c]={v:n,src:"adm"};log(`Route ${r.no} ${r.name}: ${RULES.classes[c].name} ${LKR(old)} → ${LKR(n)}`);}
+  saveAll();aRoutes();toast("Fare saved");}
+function addCls(id,c){const r=ROUTES.find(x=>x.id===id);r.cls.push(c);log(`Route ${r.no}: added ${RULES.classes[c].name} service`);saveAll();aRoutes();}
+function rmCls(id,c){const r=ROUTES.find(x=>x.id===id);if(r.cls.length<2)return toast("A route needs at least one class");r.cls=r.cls.filter(x=>x!==c);delete r.fares[c];log(`Route ${r.no}: removed ${RULES.classes[c].name} service`);saveAll();aRoutes();}
+function toggleRoute(id,on){const r=ROUTES.find(x=>x.id===id);r.active=on;log(`Route ${r.no} ${r.name} ${on?"activated":"paused"}`);saveAll();renderMap();toast(on?"Route activated":"Route paused");}
+function delRoute(id){const r=ROUTES.find(x=>x.id===id);modal("Delete route "+r.no+"?",`<p>${esc(r.name)} will be removed. Bookings already made are kept. You can bring back the default routes from the Data tab.</p>`,[{label:"Cancel",cls:"ghost"},{label:"Delete",cls:"red",fn:()=>{ROUTES=ROUTES.filter(x=>x.id!==id);FLEET.forEach(b=>{if(b.routeId===id)b.active=false;});log(`Route ${r.no} ${r.name} deleted`);saveAll();aRoutes();renderMap();}}]);}
+function editRoute(id){S.draft=clone(ROUTES.find(x=>x.id===id));S.draft._edit=true;S.atab="add";document.querySelectorAll("[data-at]").forEach(x=>x.classList.toggle("on",x.dataset.at==="add"));aAdd();}
+
+/* --- route builder --- */
+function aAdd(){
+  if(!S.draft)S.draft={id:"r"+Date.now().toString(36),no:"",name:"",cls:["N"],first:"05:00",last:"21:00",every:30,speed:35,active:true,stops:[],fares:{}};
+  const d=S.draft;
+  $("abody").innerHTML=`<div class="g2" style="align-items:start">
+   <div class="card">
+    <div class="sec">${d._edit?"Edit route "+esc(d.no):"Create a new route"}</div>
+    <div class="g3" style="margin-top:10px">
+      <div><label class="lb">Route no.</label><input class="in" value="${esc(d.no)}" placeholder="e.g. 98" oninput="S.draft.no=this.value"></div>
+      <div style="grid-column:span 2"><label class="lb">Route name</label><input class="in" id="d-name" value="${esc(d.name)}" placeholder="Filled in from the first and last stops" oninput="S.draft.name=this.value"></div>
+      <div><label class="lb">First bus</label><input class="in" type="time" value="${d.first}" onchange="S.draft.first=this.value"></div>
+      <div><label class="lb">Last bus</label><input class="in" type="time" value="${d.last}" onchange="S.draft.last=this.value"></div>
+      <div><label class="lb">Every (min)</label><input class="in" type="number" min="5" value="${d.every}" onchange="S.draft.every=Math.max(5,+this.value)"></div>
+    </div>
+    ${d._edit?"":`<label class="lb" style="margin-top:12px">Operating company</label><select class="in" onchange="S.draft.companyId=this.value">${COMPANIES.map(c=>`<option value="${c.id}" ${d.companyId===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select><div class="sm muted" style="margin-top:4px">One bus per class is added to this company. Assign the crew in Fleet.</div>`}
+    <label class="lb" style="margin-top:12px">Classes</label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${Object.keys(RULES.classes).map(c=>`<button class="chip ${d.cls.includes(c)?"on":""}" onclick="dCls('${c}')">${RULES.classes[c].name}</button>`).join("")}</div>
+    <label class="lb" style="margin-top:14px">Stops in order (${d.stops.length})</label>
+    <div class="stoplist">${d.stops.map((s,i)=>`<div class="s"><span class="n">${i+1}</span><span>${esc(s[0])}</span><input class="fin" type="number" value="${s[1]}" title="km from first stop" onchange="S.draft.stops[${i}][1]=+this.value;aAdd()"><button class="iconbtn" style="width:30px;height:30px" title="Remove stop" onclick="S.draft.stops.splice(${i},1);aAdd()">${ic("x",14)}</button></div>`).join("")||`<div class="sm muted">No stops yet. Add them on the right.</div>`}</div>
+    ${d.stops.length>=2?`<div class="note" style="margin:8px 0">Total ${routeKm(d)} km. Estimated full fares: ${d.cls.map(c=>RULES.classes[c].name+" "+LKR(fullFare(d,c).v)).join(" · ")}. You can change any fare after you save.</div>`:""}
+    <label class="lb" style="margin-top:8px">Normal fare for the whole route (optional)</label>
+    <input class="in" type="number" placeholder="Leave empty to use the fare rules" value="${d.fares.N&&d.fares.N.v!=null?d.fares.N.v:""}" onchange="if(this.value)S.draft.fares.N={v:+this.value,src:'adm'};else delete S.draft.fares.N;aAdd()">
+    <div class="err" id="d-err"></div>
+    <div style="display:flex;gap:8px"><button class="btn" onclick="saveDraft()">${d._edit?"Save changes":"Create route"}</button><button class="btn ghost" onclick="S.draft=null;aAdd()">Clear</button></div>
+   </div>
+   <div class="card">
+    <div class="sec">Add stops</div><div class="sm muted" style="margin-bottom:8px">Tap a city on the map, or tap empty land to make a new stop. Distances are filled in automatically.</div>
+    <div id="admmap"></div>
+    <div class="ac" style="margin-top:10px"><input class="in" id="d-stop" placeholder="Or type an existing stop and press Enter"><div class="sugg" id="sg-d"></div></div>
+    <div id="newstop" class="hidden" style="margin-top:10px"></div>
+   </div></div>`;
+  // map in admin
+  $("admmap").innerHTML=drawMap(d.stops.length?null:null);
+  const svg=$("admmap").querySelector("svg");
+  // draw draft polyline
+  const pts=d.stops.map(s=>STOPS[s[0]]).filter(Boolean).map(P);
+  if(pts.length>1){svg.insertAdjacentHTML("beforeend",`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`);}
+  pts.forEach((p,i)=>svg.insertAdjacentHTML("beforeend",`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--accent)" stroke="#fff" stroke-width="1.5"/><text x="${p[0]-2.8}" y="${p[1]+3}" style="font-size:8px;fill:#1c1b19;stroke:none">${i+1}</text>`));
+  svg.querySelectorAll(".city[data-c]").forEach(c=>{c.addEventListener("click",e=>{e.stopPropagation();addDraftStop(c.dataset.c);});
+    c.addEventListener("mouseenter",()=>{$("maptip").textContent=c.dataset.c;$("maptip").style.opacity=1;});c.addEventListener("mousemove",e=>{$("maptip").style.left=e.clientX+12+"px";$("maptip").style.top=e.clientY-28+"px";});c.addEventListener("mouseleave",()=>$("maptip").style.opacity=0);});
+  svg.style.cursor="crosshair";
+  svg.addEventListener("click",e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const ll=[+(MY-p.y/MK).toFixed(4),+(p.x/MK+MX).toFixed(4)];
+    svg.querySelectorAll(".newpt").forEach(x=>x.remove());svg.insertAdjacentHTML("beforeend",`<circle class="newpt" cx="${p.x}" cy="${p.y}" r="5"/>`);
+    $("newstop").classList.remove("hidden");$("newstop").innerHTML=`<div class="note"><b>New stop</b> at ${ll[0]}, ${ll[1]}<div style="display:flex;gap:6px;margin-top:6px"><input class="in" id="ns-name" placeholder="Stop name, e.g. Embilipitiya"><button class="btn s" onclick="createStop(${ll[0]},${ll[1]})">Add</button></div></div>`;$("ns-name").focus();
+    $("ns-name").onkeydown=ev=>{if(ev.key==="Enter")createStop(ll[0],ll[1]);};});
+  // autocomplete
+  const inp=$("d-stop"),box=$("sg-d");
+  const showS=()=>{const q=inp.value.toLowerCase();box.innerHTML=Object.keys(STOPS).filter(n=>n.toLowerCase().includes(q)).slice(0,8).map(n=>`<div data-n="${esc(n)}">${esc(n)}</div>`).join("");box.classList.add("on");box.querySelectorAll("[data-n]").forEach(x=>x.onmousedown=e=>{e.preventDefault();addDraftStop(x.dataset.n);});};
+  inp.onfocus=showS;inp.oninput=showS;inp.onblur=()=>setTimeout(()=>box.classList.remove("on"),120);
+  inp.onkeydown=e=>{if(e.key==="Enter"){const n=Object.keys(STOPS).find(s=>s.toLowerCase().includes(inp.value.toLowerCase()));if(n)addDraftStop(n);}};
+}
+function dCls(c){const d=S.draft;d.cls.includes(c)?(d.cls.length>1&&(d.cls=d.cls.filter(x=>x!==c))):d.cls.push(c);aAdd();}
+function addDraftStop(n){const d=S.draft;if(d.stops.some(s=>s[0]===n))return toast(n+" is already on this route");
+  let km=0;if(d.stops.length){const prev=d.stops[d.stops.length-1];km=prev[1]+Math.max(1,Math.round(hav(STOPS[prev[0]],STOPS[n])*1.3));}
+  d.stops.push([n,km]);if(d.stops.length>=2&&(!d.name||d._auto)){d.name=shortName(d.stops[0][0])+" – "+shortName(n);d._auto=true;}aAdd();}
+function createStop(la,lo){const n=($("ns-name").value||"").trim();if(n.length<2)return toast("Enter a stop name");if(STOPS[n])return toast("A stop with that name already exists");
+  STOPS[n]=[la,lo];log(`New stop created: ${n}`);saveAll();addDraftStop(n);}
+function saveDraft(){const d=S.draft,err=m=>$("d-err").textContent=m;
+  if(!d.no.trim())return err("Enter a route number");if(d.stops.length<2)return err("Add at least two stops");
+  for(let i=1;i<d.stops.length;i++)if(d.stops[i][1]<=d.stops[i-1][1])return err("Distances must go up from one stop to the next");
+  if(toMin(d.last)<=toMin(d.first))return err("The last bus must leave after the first bus");
+  if(!d.name.trim())d.name=shortName(d.stops[0][0])+" – "+shortName(d.stops[d.stops.length-1][0]);
+  const edit=d._edit;delete d._edit;delete d._auto;
+  if(edit){const i=ROUTES.findIndex(x=>x.id===d.id);ROUTES[i]=d;log(`Route ${d.no} ${d.name} updated`);}else{const co=d.companyId||"c1";delete d.companyId;ROUTES.push(d);d.cls.forEach((c,i)=>FLEET.push({id:"b"+Date.now().toString(36)+i,reg:"NEW-"+(1000+Math.floor(Math.random()*8999)),routeId:d.id,cls:c,companyId:co,ownerId:null,driverId:null,conductorId:null,active:true}));
+    log(`New route ${d.no} ${d.name} created (${routeKm(d)} km, ${d.stops.length} stops), ${d.cls.length} bus(es) added for ${coName(co)}`);}
+  saveAll();S.draft=null;renderMap();toast(edit?"Route updated":"Route created and open for booking");S.atab="routes";S.focusRoute=d.id;document.querySelector("[data-at=routes]").click();}
+
+/* --- fare rules + global revision --- */
+function aRules(){
+  const cl=RULES.classes;
+  $("abody").innerHTML=`<div class="g2" style="align-items:start">
+   <div class="card"><div class="sec">Fare rules</div><div class="sm muted" style="margin-bottom:10px">Used for any route or class that has no fare set. Based on the NTC structure: semi-luxury is 1.5× normal, and expressway and luxury use the same rate.</div>
+    <div class="g3"><div><label class="lb">Min fare</label><input class="in" type="number" id="ru-min" value="${RULES.minFare}"></div>
+    <div><label class="lb">Rs per km</label><input class="in" type="number" step="0.01" id="ru-km" value="${RULES.perKm}"></div>
+    <div><label class="lb">Round to</label><select class="in" id="ru-rd">${[1,5,10].map(v=>`<option ${RULES.rounding===v?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div><label class="lb">Reservation fee</label><input class="in" type="number" id="ru-res" value="${RULES.reservationFee}"></div>
+    <div><label class="lb">Service fee %</label><input class="in" type="number" step="0.5" id="ru-svc" value="${RULES.serviceFeePct}"></div>
+    <div><label class="lb">Max seats / account / departure</label><input class="in" type="number" min="1" id="ru-max" value="${RULES.maxSeatsPerTrip??6}"></div>
+    <div><label class="lb">Free cancel until (hours before)</label><input class="in" type="number" min="0" id="ru-cxl" value="${RULES.cancelHours??6}"></div></div>
+    <label class="lb" style="margin-top:12px">Class multipliers (× normal fare)</label>
+    <div class="g3">${Object.keys(cl).map(c=>`<div><label class="lb" style="text-transform:none">${cl[c].name}</label><input class="in" type="number" step="0.05" data-mult="${c}" value="${cl[c].mult}"></div>`).join("")}</div>
+    <button class="btn" style="margin-top:12px" onclick="saveRules()">Save rules</button></div>
+   <div class="card"><div class="sec">Fare revision</div><div class="sm muted" style="margin-bottom:10px">Change every fare at once when the NTC announces a revision. Fares you set by hand change by the same percentage.</div>
+    <div class="g3"><div><label class="lb">Change %</label><input class="in" type="number" step="0.01" id="rv-pct" value="5" oninput="revPrev()"></div>
+    <div><label class="lb">New min fare</label><input class="in" type="number" id="rv-min" value="${RULES.minFare}" oninput="revPrev()"></div>
+    <div><label class="lb">Apply to</label><select class="in" id="rv-scope" onchange="revPrev()"><option value="all">All routes</option><option value="lt100">Routes under 100 km</option><option value="ge100">Routes 100 km or longer</option></select></div></div>
+    <div id="rv-prev" style="margin-top:10px"></div>
+    <button class="btn warn" style="margin-top:10px" onclick="applyRev()">Apply revision</button>
+    <b style="display:block;margin-top:16px">Change history</b><div class="hist">${HISTORY.map(h=>`<div><span class="muted sm">${new Date(h.t).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span><br>${esc(h.m)}</div>`).join("")}</div></div></div>`;
+  revPrev();
+}
+function saveRules(){RULES.minFare=+$("ru-min").value;RULES.perKm=+$("ru-km").value;RULES.rounding=+$("ru-rd").value;RULES.reservationFee=+$("ru-res").value;RULES.serviceFeePct=+$("ru-svc").value;RULES.maxSeatsPerTrip=Math.max(1,+$("ru-max").value||6);RULES.cancelHours=Math.max(0,+$("ru-cxl").value||0);
+  document.querySelectorAll("[data-mult]").forEach(i=>RULES.classes[i.dataset.mult].mult=+i.value);
+  log(`Fare rules updated: min ${LKR(RULES.minFare)}, Rs ${RULES.perKm}/km, reservation fee ${LKR(RULES.reservationFee)}, service fee ${RULES.serviceFeePct}%`);saveAll();aRules();toast("Rules saved");}
+function revScope(r){const s=$("rv-scope").value,k=routeKm(r);return s==="all"||(s==="lt100"&&k<100)||(s==="ge100"&&k>=100);}
+function revPrev(){const p=+$("rv-pct").value||0,mn=+$("rv-min").value||RULES.minFare;
+  const rows=ROUTES.filter(revScope).slice(0,6).map(r=>{const o=fullFare(r,r.cls[0]).v,n=roundFare(Math.max(mn,o*(1+p/100)));return `<div class="kv" style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line)"><span>${esc(r.no)} ${esc(r.name)}</span><span>${LKR(o)} → <b style="color:${n>o?"var(--danger)":"var(--ok)"}">${LKR(n)}</b></span></div>`;}).join("");
+  $("rv-prev").innerHTML=`<div class="sm muted">Preview (cheapest class, whole route):</div>${rows}`;}
+function applyRev(){const p=+$("rv-pct").value||0,mn=+$("rv-min").value||RULES.minFare,sc=$("rv-scope").value;
+  modal("Apply a "+p+"% revision?",`<p>This changes ${$("rv-scope").selectedOptions[0].text.toLowerCase()} and sets the minimum fare to ${LKR(mn)}.</p>`,[{label:"Cancel",cls:"ghost"},{label:"Apply",cls:"warn",fn:()=>{
+    let n=0;ROUTES.filter(revScope).forEach(r=>{Object.keys(r.fares).forEach(c=>{const f=r.fares[c];if(f&&f.v!=null){f.v=roundFare(Math.max(mn,f.v*(1+p/100)));f.src="adm";}});n++;});
+    if(sc==="all")RULES.perKm=+(RULES.perKm*(1+p/100)).toFixed(3);
+    RULES.minFare=mn;log(`Fare revision ${p>0?"+":""}${p}% applied to ${n} routes (${sc}); minimum fare ${LKR(mn)}`);saveAll();aRules();toast("Revision applied");}}]);}
+
+/* --- data --- */
+function aData(){
+  $("abody").innerHTML=`<div class="g2" style="align-items:start"><div class="card"><b>Export</b><div class="sm muted" style="margin-bottom:8px">Copy this JSON to back up your routes, stops and fare rules, or to move them to another browser.</div>
+   <textarea class="in" id="exp" readonly>${esc(JSON.stringify({routes:ROUTES,stops:STOPS,rules:RULES},null,1))}</textarea><button class="btn s" style="margin-top:8px" onclick="try{navigator.clipboard.writeText($('exp').value).then(()=>toast('Copied'),()=>toast('Select the text and copy it manually'))}catch(e){toast('Select the text and copy it manually')}">Copy JSON</button></div>
+   <div class="card"><b>Import</b><div class="sm muted" style="margin-bottom:8px">Paste JSON you exported earlier.</div><textarea class="in" id="imp" placeholder='{"routes":[...],"stops":{...},"rules":{...}}'></textarea>
+   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" onclick="doImport()">Import</button><button class="btn s red" onclick="resetData()">Reset to defaults</button></div></div></div>`;}
+function doImport(){try{const o=JSON.parse($("imp").value);if(!Array.isArray(o.routes)||typeof o.stops!=="object")throw 0;ROUTES=o.routes;STOPS=o.stops;if(o.rules)RULES=o.rules;log(`Imported ${ROUTES.length} routes`);saveAll();renderMap();toast("Imported");aData();}catch(e){toast("That JSON isn't valid");}}
+function resetData(){modal("Reset routes & fares?","<p>This puts back the default routes, stops, NTC fare rules, demo accounts and fleet. Bookings are kept.</p>",[{label:"Cancel",cls:"ghost"},{label:"Reset",cls:"red",fn:()=>{ROUTES=clone(DEFAULT_ROUTES);STOPS=clone(DEFAULT_STOPS);RULES=clone(DEFAULT_RULES);const o=seedOrg();const keep=me();USERS=o.users;COMPANIES=o.companies;FLEET=o.buses;if(keep&&!USERS.find(u=>u.id===keep.id))SESSION=null;log("Routes, stops, fares, accounts and fleet reset to defaults");saveAll();store.set("session",SESSION);renderNav();renderMap();aData();toast("Reset done");}}]);}
+
+/* =====================================================================
+   11. NAV, THEME, CONFETTI
+   ===================================================================== */
+function show(v){$("maptip").style.opacity=0;closePanels();["book","trips","ticket","admin","staff","auth"].forEach(x=>$("v-"+x).classList.toggle("hidden",x!==v));
+  const k=v==="ticket"?"trips":v;document.querySelectorAll("#nav [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===k));}
+function nav(v){const u=me();
+  if(v==="admin"&&(!u||u.role!=="admin"))return requireLogin(()=>nav("admin"),"The admin area needs a system admin account.");
+  if(v==="staff"&&(!u||!STAFF.includes(u.role)))return requireLogin(()=>nav("staff"),"The console needs a crew, bus owner or company account.");
+  if(v==="trips"&&!u)return requireLogin(()=>nav("trips"),"Sign in to see your trips.");
+  show(v);if(v==="book"&&S.trips.length&&!$("res").classList.contains("hidden"))search();if(v==="trips")renderTrips();if(v==="admin")renderAdmin();if(v==="staff")renderStaff();if(v==="book")renderMap();
+  const h="#"+v;if(location.hash!==h)history.replaceState(null,"",h);scrollTo(0,0);}
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["book","trips","admin","staff"].includes(h))nav(h);});
+document.addEventListener("click",()=>closePanels());
+function toggleTheme(){const d=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=d;store.set("theme",d);renderNav();}
+function confetti(){const c=$("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#0f6b5c","#f2a33a","#d9579b","#1f5f99","#ffd28f"];
+  const ps=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-12-3,s:4+Math.random()*5,c:cols[Math.floor(Math.random()*5)],r:Math.random()*6}));let f=0;
+  (function step(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore();});if(++f<110)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height);})();}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideModal();closeSheet();}});
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")hideModal();});
+
+/* PWA: offline tickets + background notifications when served from GitHub Pages */
+if("serviceWorker" in navigator&&/github\.io$|^localhost$|^127\./.test(location.hostname)){const l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest";document.head.appendChild(l);navigator.serviceWorker.register("sw.js").catch(()=>{});}
+/* init */
+(function(){const th=store.get("theme",matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=th;document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=ic(e.dataset.ic));
+  initSearch();renderNav();const h=location.hash.slice(1),u=me();nav(["trips","admin","staff"].includes(h)?h:u&&u.role==="admin"?"admin":u&&STAFF.includes(u.role)?"staff":"book");})();
+</script>
+</body>
+</html>
