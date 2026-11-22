@@ -79,3 +79,7 @@ docs/                 research notes, architecture
 
 ## Data sources
 Fares, fees and policies are from public NTC and news reports (sources in [docs/RESEARCH.md](docs/RESEARCH.md)). Fares marked *Estimated* (calculated from the fare rules) and some route numbers should be checked against the official NTC fare table before real use. All of them can be edited in Admin.
+
+## License
+
+This project is licensed under the GNU General Public License v2.0 or later (GPL-2.0-or-later). See [LICENSE](LICENSE).
